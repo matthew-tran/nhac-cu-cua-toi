@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nhạc Cụ Của Tôi - So sánh giá và chọn mua nhạc cụ cho người mới</title>
+    <meta name="description" content="Tra cứu, lọc và so sánh piano, keyboard, violin, guitar, bass, trống theo giá và thương hiệu. Gợi ý chọn mua cho người mới bắt đầu.">
+
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="#top">🎶 Nhạc Cụ Của Tôi</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span><span></span><span></span>
+        </button>
+        <nav id="main-nav" aria-label="Menu chính">
+            <a href="#top">Trang chủ</a>
+            <a href="#tra-cuu">Tra cứu</a>
+            <a href="#cach-chon">Cách chọn mua</a>
+        </nav>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <h1>Tìm nhạc cụ hợp túi tiền của bạn</h1>
+            <p>Lọc theo loại, sắp xếp theo giá và so sánh cạnh nhau trước khi mua.</p>
+            <label class="search-box">
+                <span class="visually-hidden">Tìm nhạc cụ</span>
+                <input id="o-tim" type="search" placeholder="Tìm theo tên, ví dụ: Yamaha, Guitar..." autocomplete="off">
+            </label>
+        </section>
+
+        <hr class="divider">
+
+        <section id="goi-y" class="advisor-bar">
+            <h2>Chưa biết chọn gì? Nhận gợi ý nhanh</h2>
+            <button type="button" class="btn" id="gy-open">Mở bộ lọc gợi ý</button>
+        </section>
+
+        <hr class="divider">
+
+        <section id="tra-cuu" class="tra-cuu">
+            <div class="toolbar">
+                <div class="chips" id="chips" role="group" aria-label="Lọc theo loại"></div>
+                <label class="sort">
+                    <span>Sắp xếp</span>
+                    <select id="sap-xep">
+                        <option value="mac-dinh">Mặc định</option>
+                        <option value="gia-tang">Giá tăng dần</option>
+                        <option value="gia-giam">Giá giảm dần</option>
+                        <option value="ten">Tên A-Z</option>
+                    </select>
+                </label>
+            </div>
+            <div class="info-row">
+                <div class="info-text">
+                    <p class="count" id="dem" aria-live="polite"></p>
+                    <p class="updated">Giá và thông tin cập nhật lần cuối: <time id="ngay-cap-nhat"></time></p>
+                </div>
+            </div>
+            <div class="box" id="danh-sach"></div>
+        </section>
+
+        <hr class="divider">
+
+        <section id="cach-chon" class="tips">
+            <h2 id="cc-tieu-de">Cách chọn mua</h2>
+            <div id="cc-noi-dung"></div>
+        </section>
+    </main>
+
+    <button type="button" class="to-top" id="to-top" aria-label="Lên đầu trang" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+
+    <div class="cmp-bar" id="cmp-bar" hidden>
+        <span id="cmp-text"></span>
+        <div class="cmp-actions">
+            <button type="button" class="btn" id="cmp-open">So sánh</button>
+            <button type="button" class="btn-ghost" id="cmp-clear">Bỏ chọn</button>
+        </div>
+    </div>
+
+    <dialog id="cmp-dialog">
+        <div class="dlg-head">
+            <h2>So sánh nhạc cụ</h2>
+            <button type="button" class="dlg-close" id="cmp-close" aria-label="Đóng">✕</button>
+        </div>
+        <div class="table-wrap" id="cmp-body"></div>
+    </dialog>
+
+    <dialog id="gy-dialog">
+        <div class="dlg-head">
+            <h2>Gợi ý nhanh</h2>
+            <button type="button" class="dlg-close" id="gy-close" aria-label="Đóng">✕</button>
+        </div>
+        <div class="dlg-body">
+            <form id="form-goi-y" class="advisor-form">
+                <label>Loại nhạc cụ
+                    <select id="gy-loai"></select>
+                </label>
+                <label>Nhánh
+                    <select id="gy-nhanh"></select>
+                </label>
+                <label>Thương hiệu
+                    <select id="gy-hang"></select>
+                </label>
+                <label>Tình trạng
+                    <select id="gy-tinh-trang">
+                        <option value="">Tất cả</option>
+                        <option value="Mới">Mới</option>
+                        <option value="Đã qua sử dụng">Đã qua sử dụng</option>
+                    </select>
+                </label>
+                <div class="range-field">
+                    <label for="gy-tu">Khoảng giá (₫)</label>
+                    <div class="range-row">
+                        <input id="gy-tu" type="number" min="0" step="100000" inputmode="numeric" placeholder="TỪ">
+                        <span>—</span>
+                        <input id="gy-den" type="number" min="0" step="100000" inputmode="numeric" placeholder="ĐẾN">
+                    </div>
+                </div>
+                <div class="advisor-actions">
+                    <button type="submit" class="btn">Gợi ý cho mình</button>
+                    <button type="button" class="btn-outline" id="gy-reset">Đặt lại</button>
+                </div>
+            </form>
+            <div id="gy-ket-qua" class="advisor-result" aria-live="polite"></div>
+        </div>
+    </dialog>
+
+    <footer>
+        <p>Trang này có chứa link affiliate: Khi bạn mua qua link, mình có thể nhận một khoản hoa hồng nhỏ, giá bạn trả không đổi.</p>
+        <p>Giá chỉ mang tính tham khảo và có thể thay đổi theo thời điểm.</p>
+        <p>&copy; 2026 Tra Cứu Nhạc Cụ</p>
+    </footer>
+</body>
+</html>
