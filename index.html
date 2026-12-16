@@ -1,21 +1,37 @@
 <!DOCTYPE html>
+<!-- =====================================================================
+     INDEX.HTML - Nhạc Cụ Của Tôi (khung trang)
+     Thứ tự trên trang: Header > Hero (tìm kiếm) > Gợi ý nhanh > Tra cứu
+     > Cách chọn mua > Nút lên đầu trang > Thanh so sánh > 2 hộp thoại > Footer.
+     Nội dung thẻ sản phẩm, chip, kết quả... KHÔNG nằm ở đây mà do script.js vẽ.
+     Không đổi các id="..." nếu chưa sửa script.js, vì script.js tìm phần tử theo id.
+     ===================================================================== -->
 <html lang="vi">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- Tiêu đề tab và mô tả cho Google: sửa ở 2 dòng dưới -->
     <title>Nhạc Cụ Của Tôi - So sánh giá và chọn mua nhạc cụ cho người mới</title>
     <meta name="description" content="Tra cứu, lọc và so sánh piano, keyboard, violin, guitar, bass, trống theo giá và thương hiệu. Gợi ý chọn mua cho người mới bắt đầu.">
 
+    <!-- Icon trên tab trình duyệt (logo). Nếu sau này để file icon cạnh index.html thì đổi href thành favicon.png, favicon-512.png, apple-touch-icon.png -->
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- File giao diện (màu sắc, bố cục) và file chức năng (dữ liệu, lọc, so sánh) -->
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
 </head>
 <body>
+    <!-- ===== HEADER: tên web + menu. Nút ☰ chỉ hiện trên điện thoại ===== -->
     <header class="site-header">
         <a class="brand" href="#top">🎶 Nhạc Cụ Của Tôi</a>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav">
             <span></span><span></span><span></span>
         </button>
+        <!-- Menu: thêm mục thì copy một dòng <a>; href="#id" sẽ cuộn tới phần có id đó -->
         <nav id="main-nav" aria-label="Menu chính">
             <a href="#top">Trang chủ</a>
             <a href="#tra-cuu">Tra cứu</a>
@@ -24,6 +40,7 @@
     </header>
 
     <main id="top">
+        <!-- ===== HERO: tiêu đề + ô tìm kiếm ===== -->
         <section class="hero">
             <h1>Tìm nhạc cụ hợp túi tiền của bạn</h1>
             <p>Lọc theo loại, sắp xếp theo giá và so sánh cạnh nhau trước khi mua.</p>
@@ -35,6 +52,7 @@
 
         <hr class="divider">
 
+        <!-- ===== THANH GỢI Ý NHANH: nút mở hộp thoại bộ lọc (hộp thoại nằm bên dưới, id="gy-dialog") ===== -->
         <section id="goi-y" class="advisor-bar">
             <h2>Chưa biết chọn gì? Nhận gợi ý nhanh</h2>
             <button type="button" class="btn" id="gy-open">Mở bộ lọc gợi ý</button>
@@ -42,6 +60,7 @@
 
         <hr class="divider">
 
+        <!-- ===== TRA CỨU: chip lọc loại, sắp xếp, danh sách thẻ (script.js đổ vào #chips và #danh-sach) ===== -->
         <section id="tra-cuu" class="tra-cuu">
             <div class="toolbar">
                 <div class="chips" id="chips" role="group" aria-label="Lọc theo loại"></div>
@@ -66,18 +85,21 @@
 
         <hr class="divider">
 
+        <!-- ===== CÁCH CHỌN MUA: nội dung do script.js vẽ vào #cc-noi-dung theo chip đang chọn ===== -->
         <section id="cach-chon" class="tips">
             <h2 id="cc-tieu-de">Cách chọn mua</h2>
             <div id="cc-noi-dung"></div>
         </section>
     </main>
 
+    <!-- ===== NÚT TRÒN ^ LÊN ĐẦU TRANG (ẩn khi ở gần đầu trang) ===== -->
     <button type="button" class="to-top" id="to-top" aria-label="Lên đầu trang" hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
     </button>
 
+    <!-- ===== THANH SO SÁNH dưới đáy (chỉ hiện khi đã tick sản phẩm) ===== -->
     <div class="cmp-bar" id="cmp-bar" hidden>
         <span id="cmp-text"></span>
         <div class="cmp-actions">
@@ -86,6 +108,7 @@
         </div>
     </div>
 
+    <!-- ===== HỘP THOẠI BẢNG SO SÁNH (nội dung bảng do script.js vẽ vào #cmp-body) ===== -->
     <dialog id="cmp-dialog">
         <div class="dlg-head">
             <h2>So sánh nhạc cụ</h2>
@@ -94,6 +117,8 @@
         <div class="table-wrap" id="cmp-body"></div>
     </dialog>
 
+    <!-- ===== HỘP THOẠI GỢI Ý NHANH: form bộ lọc + vùng kết quả ===== -->
+    <!-- Ô Loại, Nhánh, Thương hiệu được script.js đổ lựa chọn vào (từ LOAI, NHANH, HANG) -->
     <dialog id="gy-dialog">
         <div class="dlg-head">
             <h2>Gợi ý nhanh</h2>
@@ -110,6 +135,7 @@
                 <label>Thương hiệu
                     <select id="gy-hang"></select>
                 </label>
+                <!-- Tình trạng: muốn thêm lựa chọn thì thêm <option>, giá trị value phải trùng trường tinhTrang của sản phẩm -->
                 <label>Tình trạng
                     <select id="gy-tinh-trang">
                         <option value="">Tất cả</option>
@@ -117,6 +143,7 @@
                         <option value="Đã qua sử dụng">Đã qua sử dụng</option>
                     </select>
                 </label>
+                <!-- Khoảng giá: bỏ trống = không giới hạn -->
                 <div class="range-field">
                     <label for="gy-tu">Khoảng giá (₫)</label>
                     <div class="range-row">
@@ -134,6 +161,7 @@
         </div>
     </dialog>
 
+    <!-- ===== FOOTER: thông báo affiliate + bản quyền ===== -->
     <footer>
         <p>Trang này có chứa link affiliate: Khi bạn mua qua link, mình có thể nhận một khoản hoa hồng nhỏ, giá bạn trả không đổi.</p>
         <p>Giá chỉ mang tính tham khảo và có thể thay đổi theo thời điểm.</p>
