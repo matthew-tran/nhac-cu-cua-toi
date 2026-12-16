@@ -2,7 +2,7 @@
    SCRIPT.JS - Nhạc Cụ Của Tôi
    ---------------------------------------------------------------------
    MỤC LỤC (tìm bằng Ctrl+F theo số mục, ví dụ "1."):
-   1. DỮ LIỆU: thêm / sửa sản phẩm, loại, nhánh, thương hiệu, chữ trên nút
+   1. DỮ LIỆU: link Google Sheets, loại, nhánh, thương hiệu, chữ trên nút
    2. NỘI DUNG phần "Cách chọn mua" (HUONG_DAN)
    3. TRẠNG THÁI của trang (state)
    4. HÀM TIỆN ÍCH (bỏ dấu, định dạng giá, lọc + sắp xếp)
@@ -10,22 +10,27 @@
    6. SO SÁNH (thanh dưới đáy + bảng so sánh)
    7. GỢI Ý NHANH (hộp thoại bộ lọc nhiều bước)
    8. SỰ KIỆN (bấm, gõ, chọn...)
-   9. KHỞI ĐỘNG (chạy khi mở trang)
+   9. KHỞI ĐỘNG (chạy khi mở trang, tải sản phẩm từ Google Sheets)
    ===================================================================== */
 
 
 /* =====================================================
-   1. DỮ LIỆU: đây là chỗ bạn sửa để thêm/sửa sản phẩm
-   - gia: số nguyên (không dấu chấm, không chữ)
-   - loai: phải trùng một khóa trong LOAI bên dưới
-   - nhanh: nhánh của loại, ghi trùng tên trong NHANH (bên dưới)
-   - hang: thương hiệu, ghi trùng tên trong HANG (bên dưới)
-   - tinhTrang: 'Mới' hoặc 'Đã qua sử dụng'
-   - anh: link ảnh sản phẩm; để "" thì dùng biểu tượng mặc định
-   - link: link affiliate của bạn (đang để "#" là link giữ chỗ)
-   LƯU Ý: giá và thông tin bên dưới là DỮ LIỆU MẪU, hãy đối chiếu
-   với trang bán thật trước khi đăng.
+   1. DỮ LIỆU: sản phẩm nằm trong Google Sheets, KHÔNG viết trong file này
+   Muốn thêm/sửa sản phẩm: sửa trên bảng tính, web tự đọc khi mở trang.
+   Tên các cột (dòng đầu của bảng, không đổi):
+   id, ten, loai, nhanh, hang, tinhTrang, gia, moTa, uu, nhuoc, anh, link
+   - id: không trùng nhau
+   - loai: một trong các khóa của LOAI bên dưới (piano, keyboard...)
+   - nhanh, hang: ghi trùng tên trong NHANH, HANG bên dưới
+   - tinhTrang: Mới hoặc Đã qua sử dụng (để trống = Mới)
+   - gia: số tiền
+   - uu, nhuoc: nhiều ý thì ngăn bằng dấu ;
+   - anh: link ảnh, để trống thì dùng biểu tượng
+   - link: link affiliate, chưa có thì ghi #
    ===================================================== */
+
+/* Link CSV của bảng sản phẩm (Google Sheets đã "Công bố lên web") */
+const LINK_BANG = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_r-aGpHh4NW6VEBswFADo5kerRtDeq2Ijp4Lg3H7aXM4gc9FVFxz6MSQPSz44RQLs_NB8JUupYfPB/pub?gid=643293734&single=true&output=csv';
 
 /* Ngày hiện ở dòng "Giá và thông tin cập nhật lần cuối". Định dạng NĂM-THÁNG-NGÀY */
 const NGAY_CAP_NHAT = '2026-12-15';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
@@ -64,118 +69,13 @@ const HANG = {
     trong:    ['Yamaha', 'Roland', 'Alesis', 'Pearl', 'Tama', 'Mapex', 'DW', 'Ludwig', 'Gretsch', 'Sonor', 'Millenium', 'Medeli', 'Gewa', 'LP (Latin Percussion)', 'Meinl', 'Nux', 'Zildjian', 'Sabian', 'Paiste', 'Simmons']
 };
 
-/* DANH SÁCH SẢN PHẨM: muốn thêm sản phẩm thì copy nguyên một khối { ... }, đổi nội dung, nhớ có dấu phẩy giữa các khối */
-const nhacCu = [
-    /* ---------- PIANO ---------- */
-    {
-        id: 'casio-cdps110', ten: 'Casio CDP-S110', loai: 'piano', nhanh: 'Portable Digital Piano', hang: 'Casio', tinhTrang: 'Mới', gia: 10500000,
-        moTa: 'Piano điện 88 phím có búa, thiết kế mỏng nhẹ, hợp người mới học nghiêm túc.',
-        uu: ['88 phím có búa', 'Mỏng nhẹ, tiết kiệm chỗ'],
-        nhuoc: ['Cần mua thêm chân đế và pedal'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'yamaha-p45', ten: 'Yamaha P-45', loai: 'piano', nhanh: 'Portable Digital Piano', hang: 'Yamaha', tinhTrang: 'Mới', gia: 12900000,
-        moTa: 'Piano điện 88 phím nổi tiếng, cảm giác phím tốt, âm piano tự nhiên.',
-        uu: ['Phím nặng, cảm giác gần piano cơ', 'Thương hiệu uy tín, dễ bán lại'],
-        nhuoc: ['Loa nhỏ, nên dùng tai nghe hoặc loa ngoài'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'roland-fp10', ten: 'Roland FP-10', loai: 'piano', nhanh: 'Portable Digital Piano', hang: 'Roland', tinhTrang: 'Mới', gia: 15000000,
-        moTa: 'Piano điện 88 phím của Roland, phím phản hồi nhanh, hỗ trợ kết nối ứng dụng học.',
-        uu: ['Phím phản hồi nhanh, chính xác', 'Kết nối Bluetooth và ứng dụng học'],
-        nhuoc: ['Giá cao hơn nhóm người mới'],
-        anh: '', link: '#'
-    },
-
-    /* ---------- KEYBOARD ---------- */
-    {
-        id: 'casio-cts300', ten: 'Casio CT-S300', loai: 'keyboard', nhanh: 'Arranger Keyboard', hang: 'Casio', tinhTrang: 'Mới', gia: 4300000,
-        moTa: 'Keyboard 61 phím gọn nhẹ, nhiều âm sắc, có thể chạy bằng pin.',
-        uu: ['Nhẹ, gọn, chạy được bằng pin', 'Nhiều âm sắc để làm quen'],
-        nhuoc: ['Phím nhỏ, chưa đủ cho học piano nghiêm túc'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'yamaha-psre373', ten: 'Yamaha PSR-E373', loai: 'keyboard', nhanh: 'Arranger Keyboard', hang: 'Yamaha', tinhTrang: 'Mới', gia: 6900000,
-        moTa: 'Keyboard 61 phím có phím cảm ứng lực, nhiều bài học tích hợp sẵn.',
-        uu: ['Phím cảm ứng lực', 'Nhiều bài học và nhịp điệu'],
-        nhuoc: ['Giá cao hơn nhóm phổ thông'],
-        anh: '', link: '#'
-    },
-
-    /* ---------- VIOLIN ---------- */
-    {
-        id: 'stentor-student1', ten: 'Violin Stentor Student I 4/4', loai: 'violin', nhanh: 'Acoustic Violin', hang: 'Stentor', tinhTrang: 'Mới', gia: 3500000,
-        moTa: 'Violin trọn bộ (đàn, vĩ, hộp) cho người mới bắt đầu, âm ổn so với tầm giá.',
-        uu: ['Có sẵn vĩ và hộp đàn', 'Giá dễ tiếp cận'],
-        nhuoc: ['Cần nhờ shop chỉnh đàn và lên dây ban đầu'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'yamaha-v3ska', ten: 'Yamaha V3SKA 4/4', loai: 'violin', nhanh: 'Acoustic Violin', hang: 'Yamaha', tinhTrang: 'Mới', gia: 5500000,
-        moTa: 'Violin Yamaha làm thủ công theo chuẩn, âm sáng và đều, hợp học lâu dài.',
-        uu: ['Chất lượng gia công ổn định', 'Âm thanh tốt hơn dòng phổ thông'],
-        nhuoc: ['Giá cao hơn nhóm người mới'],
-        anh: '', link: '#'
-    },
-
-    /* ---------- GUITAR ---------- */
-    {
-        id: 'yamaha-f310', ten: 'Yamaha F310', loai: 'guitar', nhanh: 'Acoustic Guitar', hang: 'Yamaha', tinhTrang: 'Mới', gia: 2900000,
-        moTa: 'Guitar acoustic nổi tiếng nhất cho người mới tập, âm thanh sáng, dễ đệm hát.',
-        uu: ['Chất lượng ổn định, hãng uy tín', 'Dễ bán lại'],
-        nhuoc: ['Không có EQ để cắm loa'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'yamaha-c40', ten: 'Yamaha C40', loai: 'guitar', nhanh: 'Classical Guitar', hang: 'Yamaha', tinhTrang: 'Mới', gia: 2300000,
-        moTa: 'Guitar classic dây nylon, êm tay, hợp học nhạc lý và độc tấu cơ bản.',
-        uu: ['Dây nylon ít đau tay', 'Giá dễ tiếp cận'],
-        nhuoc: ['Cần đàn rộng hơn, cần thời gian làm quen', 'Âm ít vang hơn acoustic'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'fender-cd60s', ten: 'Fender CD-60S', loai: 'guitar', nhanh: 'Acoustic Guitar', hang: 'Fender', tinhTrang: 'Mới', gia: 4500000,
-        moTa: 'Guitar acoustic mặt top gỗ nguyên tấm, âm dày và vang hơn dòng phổ thông.',
-        uu: ['Mặt top gỗ nguyên tấm', 'Âm lượng lớn, tiếng đầy'],
-        nhuoc: ['Giá cao hơn nhóm người mới'],
-        anh: '', link: '#'
-    },
-
-    /* ---------- BASS ---------- */
-    {
-        id: 'yamaha-trbx174', ten: 'Yamaha TRBX174', loai: 'bass', nhanh: '4-String Bass', hang: 'Yamaha', tinhTrang: 'Mới', gia: 6500000,
-        moTa: 'Bass điện 4 dây dễ chơi, cần đàn mỏng, hợp người mới vào ban nhạc.',
-        uu: ['Nhẹ, cần đàn thoải mái', 'Âm thanh linh hoạt'],
-        nhuoc: ['Cần mua thêm loa (amply) bass và dây cáp'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'squier-affinity-pbass', ten: 'Squier Affinity Precision Bass', loai: 'bass', nhanh: '4-String Bass', hang: 'Squier', tinhTrang: 'Mới', gia: 8500000,
-        moTa: 'Bass kiểu Precision kinh điển của Fender (dòng Squier), âm dày và chắc.',
-        uu: ['Kiểu dáng và âm thanh kinh điển', 'Dễ nâng cấp linh kiện sau này'],
-        nhuoc: ['Cần mua thêm loa (amply) bass và dây cáp', 'Hơi nặng hơn đàn người mới'],
-        anh: '', link: '#'
-    },
-
-    /* ---------- TRỐNG ---------- */
-    {
-        id: 'alesis-nitro', ten: 'Alesis Nitro Mesh Kit', loai: 'trong', nhanh: 'Electronic Drum Kit', hang: 'Alesis', tinhTrang: 'Mới', gia: 10500000,
-        moTa: 'Bộ trống điện tử mặt lưới, ít ồn, phù hợp tập trong nhà ở khu dân cư.',
-        uu: ['Mặt lưới êm, ít ồn', 'Đầy đủ 8 mặt trống và 3 chũm chọe'],
-        nhuoc: ['Cần không gian đặt khung trống'],
-        anh: '', link: '#'
-    },
-    {
-        id: 'yamaha-dtx402k', ten: 'Yamaha DTX402K', loai: 'trong', nhanh: 'Electronic Drum Kit', hang: 'Yamaha', tinhTrang: 'Mới', gia: 15500000,
-        moTa: 'Bộ trống điện tử của Yamaha, cảm giác đánh tốt, có sẵn bài tập.',
-        uu: ['Thương hiệu uy tín', 'Có sẵn bài tập hướng dẫn'],
-        nhuoc: ['Giá cao hơn dòng phổ thông'],
-        anh: '', link: '#'
-    }
-];
+/* Danh sách sản phẩm: được đổ vào từ bảng tính lúc mở trang (xem mục 9) */
+let nhacCu = [];
+let trangThaiTai = 'dang-tai';   // 'dang-tai' | 'xong' | 'loi'
+const THONG_BAO_TAI = {
+    'dang-tai': 'Đang tải danh sách nhạc cụ...',
+    'loi':      'Chưa tải được danh sách nhạc cụ. Bạn thử tải lại trang nhé.'
+};
 
 /* =====================================================
    2. NỘI DUNG PHẦN "CÁCH CHỌN MUA"
@@ -349,6 +249,64 @@ function locVaSapXep() {
     return ds;
 }
 
+/* Đọc chữ CSV thành mảng các dòng, mỗi dòng là mảng các ô (ô có dấu phẩy được bọc trong "...") */
+function docCSV(text) {
+    const bang = [];
+    let dong = [], o = '', trongNgoac = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (trongNgoac) {
+            if (c === '"' && text[i + 1] === '"') { o += '"'; i++; }
+            else if (c === '"') trongNgoac = false;
+            else o += c;
+        }
+        else if (c === '"') trongNgoac = true;
+        else if (c === ',') { dong.push(o); o = ''; }
+        else if (c === '\n') { dong.push(o); bang.push(dong); dong = []; o = ''; }
+        else if (c !== '\r') o += c;
+    }
+    dong.push(o);
+    bang.push(dong);
+    return bang;
+}
+
+/* Đổi các dòng của bảng thành danh sách sản phẩm. Dòng thiếu/sai thông tin bị bỏ qua và báo trong Console (F12) */
+function taoDanhSach(bang) {
+    const cot = bang[0].map(t => t.trim());
+    const ids = new Set();
+    const ds = [];
+
+    bang.slice(1).forEach((dong, i) => {
+        // Bỏ ký tự < > và đổi dấu " để chữ trong bảng không làm vỡ giao diện
+        const r = {};
+        cot.forEach((ten, j) => {
+            r[ten] = (dong[j] || '').normalize('NFC').trim().replace(/[<>]/g, '').replace(/"/g, '”');
+        });
+        if (Object.values(r).every(v => v === '')) return;      // dòng trống
+
+        const loai = (r.loai || '').toLowerCase();
+        const gia = Number((r.gia || '').replace(/\D/g, ''));   // nhận cả 12900000 lẫn 12.900.000
+        if (!r.id || !r.ten || !Object.hasOwn(LOAI, loai) || !gia || ids.has(r.id)) {
+            console.warn(`Bỏ qua dòng ${i + 2}: kiểm tra id (không trùng), ten, loai, gia`, r);
+            return;
+        }
+        if (!NHANH[loai].includes(r.nhanh) || !HANG[loai].includes(r.hang)) {
+            console.warn(`Dòng ${i + 2}: nhanh hoặc hang không trùng tên trong danh sách, bộ lọc sẽ không tìm ra`, r);
+        }
+        ids.add(r.id);
+
+        const tach = s => (s || '').split(';').map(t => t.trim()).filter(Boolean);
+        ds.push({
+            id: r.id, ten: r.ten, loai, nhanh: r.nhanh || '', hang: r.hang || '',
+            tinhTrang: r.tinhTrang || 'Mới', gia,
+            moTa: r.moTa || '', uu: tach(r.uu), nhuoc: tach(r.nhuoc),
+            anh: r.anh || '',
+            link: /^https?:\/\//i.test(r.link) ? r.link : '#'
+        });
+    });
+    return ds;
+}
+
 /* =====================================================
    5. VẼ GIAO DIỆN
    ===================================================== */
@@ -393,6 +351,11 @@ function veChips() {
 
 /* Vẽ lại danh sách thẻ + dòng "Hiển thị ... nhạc cụ". Gọi mỗi khi bộ lọc thay đổi */
 function render() {
+    if (trangThaiTai !== 'xong') {           // chưa có dữ liệu thì chỉ hiện thông báo
+        elDem.textContent = '';
+        elDanhSach.innerHTML = `<div class="empty">${THONG_BAO_TAI[trangThaiTai]}</div>`;
+        return;
+    }
     const ds = locVaSapXep();
     elDem.textContent = `Hiển thị ${ds.length} / ${nhacCu.length} nhạc cụ`;
     elDanhSach.innerHTML = ds.length
@@ -543,6 +506,10 @@ function khoiTaoGoiY() {
    Quy tắc: không chọn gì mỗi loại 1 sản phẩm; có chọn loại thì tối đa 3 sản phẩm giá cao nhất trong khoảng giá */
 function timGoiY(e) {
     e.preventDefault();
+    if (trangThaiTai !== 'xong') {
+        gy.ketQua.innerHTML = `<p class="gy-note">${THONG_BAO_TAI[trangThaiTai]}</p>`;
+        return;
+    }
     const loai  = gy.loai.value;
     const nhanh = gy.nhanh.value;
     const hang  = gy.hang.value;
@@ -584,7 +551,7 @@ function timGoiY(e) {
     gy.ketQua.innerHTML = goiY.map(x => {
         const ly = [`${x.hang} · ${x.nhanh}`];
         if (coKhoang) ly.push('Nằm trong khoảng giá bạn chọn');
-        ly.push('Ưu điểm: ' + x.uu[0]);
+        if (x.uu.length) ly.push('Ưu điểm: ' + x.uu[0]);
         return `
             <article class="gy-item">
                 <div class="gy-icon" aria-hidden="true">${LOAI[x.loai].icon}</div>
@@ -728,7 +695,7 @@ btnLen.addEventListener('click', () => {
 });
 
 /* =====================================================
-   9. KHỞI ĐỘNG (chạy khi mở trang)
+   9. KHỞI ĐỘNG (chạy khi mở trang, tải sản phẩm từ Google Sheets)
    ===================================================== */
 
 /* Hiện ngày cập nhật */
@@ -742,3 +709,19 @@ veChips();
 render();
 veHuongDan();
 capNhatThanhSoSanh();
+
+/* Tải sản phẩm từ Google Sheets rồi vẽ lại danh sách */
+async function taiDuLieu() {
+    try {
+        const res = await fetch(LINK_BANG, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Mã lỗi ' + res.status);
+        nhacCu = taoDanhSach(docCSV(await res.text()));
+        if (nhacCu.length === 0) throw new Error('Bảng không có sản phẩm hợp lệ');
+        trangThaiTai = 'xong';
+    } catch (loi) {
+        console.error('Không tải được dữ liệu:', loi);
+        trangThaiTai = 'loi';
+    }
+    render();
+}
+taiDuLieu();
