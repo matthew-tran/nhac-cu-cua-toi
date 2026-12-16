@@ -1,26 +1,51 @@
+/* =====================================================================
+   STYLES.CSS - Nhạc Cụ Của Tôi
+   ---------------------------------------------------------------------
+   MỤC LỤC (tìm bằng Ctrl+F theo số mục, ví dụ "[4]"):
+   [1]  Cài đặt chung + MÀU SẮC (đổi màu cả web ở :root)
+   [2]  Header + menu
+   [3]  Nội dung chính, ô tìm kiếm (hero), gạch ngang ngăn phần
+   [4]  Thanh "Gợi ý nhanh"
+   [5]  Chip lọc loại + sắp xếp + dòng thông tin
+   [6]  Thẻ sản phẩm (card) + các loại nút
+   [7]  Phần "Cách chọn mua"
+   [8]  Hộp thoại (so sánh + gợi ý) và bảng so sánh
+   [9]  Form bộ lọc gợi ý + kết quả gợi ý
+   [10] Thanh so sánh dưới đáy + nút lên đầu trang
+   [11] Footer
+   [12] Màn hình từ 768px trở lên (máy tính / tablet)
+   ===================================================================== */
+
+
+/* ===== [1] CÀI ĐẶT CHUNG + MÀU SẮC ===== */
 * {
     box-sizing: border-box;
 }
+
+/* Bảng màu: muốn đổi màu web thì sửa ở đây, mọi nơi dùng var(--tên) đổi theo */
 :root {
-    --navy: #21244D;
-    --violet: #4A26AB;
-    --purple: #9543A7;
-    --pink: #E350A8;
-    --cyan: #B8E7EA;
-    --bg: #F3FAFB;
-    --card-bg: #FFFFFF;
-    --text: #21244D;
-    --text-muted: #5B6088;
-    --border: #DCE6F0;
+    --navy: #21244D;        /* header, footer, thanh so sánh, chữ chính */
+    --violet: #4A26AB;      /* nút chính, chip đang chọn, giá */
+    --purple: #9543A7;      /* nút khi rê chuột, chữ nhánh sản phẩm */
+    --pink: #E350A8;        /* viền nhấn của thẻ và thanh gợi ý */
+    --cyan: #B8E7EA;        /* chữ footer, nền ảnh thẻ */
+    --bg: #F3FAFB;          /* nền trang */
+    --card-bg: #FFFFFF;     /* nền thẻ sản phẩm */
+    --text: #21244D;        /* màu chữ */
+    --text-muted: #5B6088;  /* chữ phụ (mô tả nhỏ, nhãn) */
+    --border: #DCE6F0;      /* viền nhạt */
 }
+
 html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 80px;
+    scroll-behavior: smooth;   /* cuộn mượt khi bấm menu */
+    scroll-padding-top: 80px;  /* chừa chỗ cho header dính khi nhảy tới mục */
 }
+
 img {
     max-width: 100%;
     height: auto;
 }
+
 body {
     margin: 0;
     padding: 0;
@@ -29,6 +54,8 @@ body {
     color: var(--text);
     background-color: var(--bg);
 }
+
+/* Ẩn chữ khỏi mắt nhưng vẫn cho trình đọc màn hình đọc được */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -38,9 +65,11 @@ body {
     white-space: nowrap;
 }
 
-/* ===== Header (mobile: nút ☰, màn lớn: menu ngang) ===== */
+
+/* ===== [2] HEADER + MENU ===== */
+/* Mặc định là kiểu điện thoại: có nút ☰, menu ẩn. Màn lớn xem mục [12] */
 .site-header {
-    position: sticky;
+    position: sticky;            /* dính trên cùng khi cuộn */
     top: 0;
     z-index: 20;
     display: flex;
@@ -48,78 +77,91 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 4px 16px;
-    padding: 12px 20px;
+    padding: 20px 20px;          /* độ cao header: tăng số này để header cao hơn */
     background: linear-gradient(135deg, var(--navy), var(--violet));
     color: white;
 }
-.brand {
+
+.brand {                         /* tên web ở góc trái */
     color: white;
     text-decoration: none;
-    font-size: 1.15rem;
+    font-size: 1.6rem;           /* cỡ chữ tên web (điện thoại) */
     font-weight: bold;
 }
-.menu-toggle {
+
+.menu-toggle {                   /* nút 3 gạch */
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    width: 42px;
-    height: 38px;
+    width: 46px;
+    height: 42px;
     padding: 0 9px;
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 8px;
     cursor: pointer;
 }
-.menu-toggle span {
+
+.menu-toggle span {              /* 3 vạch trong nút */
     display: block;
     height: 2px;
     background: white;
     border-radius: 2px;
 }
-.site-header nav {
+
+.site-header nav {               /* khung menu: ẩn, bấm ☰ mới hiện */
     display: none;
     flex-basis: 100%;
     flex-direction: column;
 }
-.site-header nav.open {
+
+.site-header nav.open {          /* class "open" do script.js thêm khi bấm ☰ */
     display: flex;
 }
+
 .site-header nav a {
     padding: 10px 0;
     color: white;
     text-decoration: none;
     white-space: nowrap;
 }
+
 .site-header nav a:hover {
     color: var(--cyan);
     text-decoration: underline;
 }
 
-/* ===== Nội dung chính ===== */
+
+/* ===== [3] NỘI DUNG CHÍNH, HERO, GẠCH NGANG ===== */
 main {
-    max-width: 1100px;
+    max-width: 1100px;           /* bề ngang tối đa của nội dung */
     margin: 0 auto;
     padding: 20px;
 }
-.hero {
+
+.hero {                          /* khối tiêu đề + ô tìm kiếm */
     text-align: center;
     padding: 24px 0 10px;
 }
+
 .hero h1 {
     margin: 0 0 8px;
     font-size: 1.7rem;
     line-height: 1.25;
 }
+
 .hero p {
     margin: 0 0 18px;
     color: var(--text-muted);
 }
+
 .search-box {
     display: block;
     max-width: 560px;
     margin: 0 auto;
 }
+
 .search-box input {
     width: 100%;
     padding: 14px 18px;
@@ -127,14 +169,23 @@ main {
     color: var(--text);
     background: white;
     border: 2px solid var(--border);
-    border-radius: 999px;
+    border-radius: 999px;        /* bo tròn hết cỡ */
     outline: none;
 }
+
 .search-box input:focus {
     border-color: var(--violet);
 }
 
-/* ===== Thanh gợi ý nhanh ===== */
+.divider {                       /* gạch ngang ngăn giữa các phần */
+    height: 0;
+    margin: 28px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+
+
+/* ===== [4] THANH "GỢI Ý NHANH" ===== */
 .advisor-bar {
     display: flex;
     flex-wrap: wrap;
@@ -148,24 +199,32 @@ main {
     border-left: 4px solid var(--pink);
     border-radius: 16px;
 }
+
 .advisor-bar h2 {
     margin: 0;
     font-size: 1.1rem;
 }
 
-/* ===== Thanh lọc ===== */
-.toolbar {
+
+/* ===== [5] CHIP LỌC + SẮP XẾP + DÒNG THÔNG TIN ===== */
+#tra-cuu {
+    scroll-margin-top: 70px;     /* chừa chỗ header khi cuộn tới mục này bằng JS */
+}
+
+.toolbar {                       /* hàng chứa chip và ô sắp xếp */
     display: flex;
     flex-direction: column;
     gap: 12px;
     margin-top: 28px;
 }
+
 .chips {
     display: flex;
     gap: 8px;
-    overflow-x: auto;
+    overflow-x: auto;            /* chip dài thì vuốt ngang */
     padding-bottom: 4px;
 }
+
 .chip {
     flex: 0 0 auto;
     padding: 8px 16px;
@@ -176,21 +235,25 @@ main {
     border-radius: 999px;
     cursor: pointer;
 }
+
 .chip:hover {
     border-color: var(--violet);
 }
-.chip.active {
+
+.chip.active {                   /* chip đang được chọn */
     color: white;
     background: var(--violet);
     border-color: var(--violet);
     font-weight: bold;
 }
+
 .sort {
     display: flex;
     align-items: center;
     gap: 8px;
     color: var(--text-muted);
 }
+
 .sort select {
     padding: 8px 12px;
     font-size: 0.95rem;
@@ -199,29 +262,34 @@ main {
     border: 1px solid var(--border);
     border-radius: 8px;
 }
-.info-row {
+
+.info-row {                      /* dòng "Hiển thị ... nhạc cụ" + ngày cập nhật */
     display: flex;
     flex-direction: column;
     gap: 10px;
     margin: 14px 0;
 }
+
 .count {
     margin: 0;
     font-size: 0.95rem;
     color: var(--text-muted);
 }
+
 .updated {
     margin: 0;
     font-size: 0.85rem;
     color: var(--text-muted);
 }
 
-/* ===== Card ===== */
-.box {
+
+/* ===== [6] THẺ SẢN PHẨM (CARD) + CÁC LOẠI NÚT ===== */
+.box {                           /* lưới chứa các thẻ */
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));  /* 270px = bề ngang tối thiểu 1 thẻ */
     gap: 20px;
 }
+
 .card {
     display: flex;
     flex-direction: column;
@@ -231,7 +299,8 @@ main {
     border-radius: 20px;
     padding: 16px;
 }
-.card-media {
+
+.card-media {                    /* khung ảnh / icon của thẻ */
     position: relative;
     aspect-ratio: 4 / 3;
     border-radius: 12px;
@@ -240,14 +309,16 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 4rem;
+    font-size: 4rem;             /* cỡ icon khi chưa có ảnh */
 }
+
 .card-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
-.badge {
+
+.badge {                         /* nhãn loại nhạc cụ ở góc ảnh */
     position: absolute;
     top: 10px;
     left: 10px;
@@ -258,65 +329,78 @@ main {
     background: var(--navy);
     border-radius: 999px;
 }
-.card h3 {
+
+.card h3 {                       /* tên sản phẩm */
     margin: 14px 0 2px;
     font-size: 1.15rem;
 }
-.meta {
+
+.meta {                          /* dòng nhánh dưới tên sản phẩm */
     margin: 0 0 8px;
     font-size: 0.85rem;
     color: var(--purple);
     font-weight: bold;
 }
+
 .desc {
     margin: 0 0 10px;
     font-size: 0.95rem;
 }
-.pros {
+
+.pros {                          /* danh sách ưu/nhược điểm */
     margin: 0 0 12px;
     padding: 0;
     list-style: none;
     font-size: 0.9rem;
 }
+
 .pros li {
     padding-left: 22px;
     position: relative;
     margin-bottom: 2px;
 }
-.pros .plus::before {
+
+.pros .plus::before {            /* dấu ✔ xanh */
     content: "✔";
     position: absolute;
     left: 0;
     color: #1a8f5a;
 }
-.pros .minus::before {
+
+.pros .minus::before {           /* dấu ✖ đỏ */
     content: "✖";
     position: absolute;
     left: 0;
     color: #c0392b;
 }
+
 .price {
     font-weight: bold;
     font-size: 1.2rem;
     color: var(--violet);
 }
+
 .price-row {
-    margin: auto 0 12px;
+    margin: auto 0 12px;         /* auto: đẩy giá xuống đáy thẻ cho các thẻ thẳng hàng */
 }
+
 .price-row small {
     display: block;
     font-size: 0.78rem;
     color: var(--text-muted);
     font-weight: normal;
 }
-.card-actions {
+
+.card-actions {                  /* hàng nút "Chi tiết" + ô So sánh */
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
 }
-.btn {
+
+/* --- Các loại nút --- */
+.btn {                           /* nút chính (màu tím) */
     display: inline-block;
     font-weight: bold;
     font-size: 0.95rem;
@@ -328,10 +412,12 @@ main {
     padding: 10px 18px;
     cursor: pointer;
 }
+
 .btn:hover {
     background-color: var(--purple);
 }
-.btn-outline {
+
+.btn-outline {                   /* nút viền (ví dụ "Đặt lại") */
     font-size: 0.95rem;
     font-weight: bold;
     color: var(--violet);
@@ -341,10 +427,12 @@ main {
     padding: 9px 18px;
     cursor: pointer;
 }
+
 .btn-outline:hover {
     background: var(--bg);
 }
-.btn-ghost {
+
+.btn-ghost {                     /* nút trong suốt trên nền tối (thanh so sánh) */
     font-size: 0.95rem;
     color: white;
     background: transparent;
@@ -353,7 +441,8 @@ main {
     padding: 9px 14px;
     cursor: pointer;
 }
-.cmp {
+
+.cmp {                           /* ô tick "So sánh" */
     display: flex;
     align-items: center;
     gap: 6px;
@@ -361,12 +450,14 @@ main {
     color: var(--text-muted);
     cursor: pointer;
 }
+
 .cmp input {
     width: 18px;
     height: 18px;
     accent-color: var(--violet);
 }
-.empty {
+
+.empty {                         /* thông báo khi không có sản phẩm nào */
     grid-column: 1 / -1;
     padding: 40px 20px;
     text-align: center;
@@ -376,48 +467,59 @@ main {
     border-radius: 16px;
 }
 
-/* ===== Cách chọn mua ===== */
+
+/* ===== [7] PHẦN "CÁCH CHỌN MUA" ===== */
 .tips {
     margin-top: 48px;
 }
+
 .tips h2 {
     margin: 0 0 16px;
 }
+
 .tips-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 16px;
 }
-.tip {
+
+.tip {                           /* mỗi ô hướng dẫn */
     background: white;
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 16px 18px;
 }
+
 .tip h3 {
     margin: 0 0 6px;
 }
+
 .tip p {
     margin: 0;
     font-size: 0.95rem;
 }
-.g-mota {
+
+.g-mota {                        /* đoạn mô tả đầu mục */
     margin: 0 0 16px;
 }
-.tips h3.sub {
+
+.tips h3.sub {                   /* tiêu đề nhỏ: "Các dòng phổ biến", "Cách chọn" */
     margin: 24px 0 10px;
     font-size: 1.05rem;
 }
+
 .g-list {
     margin: 0 0 16px;
     padding-left: 20px;
 }
+
 .g-list li {
     margin-bottom: 8px;
 }
 
-/* ===== Hộp thoại (so sánh + gợi ý) ===== */
-dialog {
+
+/* ===== [8] HỘP THOẠI (SO SÁNH + GỢI Ý) VÀ BẢNG SO SÁNH ===== */
+dialog {                         /* kiểu chung cho cả 2 hộp thoại */
     width: min(960px, 94vw);
     max-height: 90vh;
     padding: 0;
@@ -426,13 +528,16 @@ dialog {
     border-radius: 16px;
     overflow: auto;
 }
-dialog::backdrop {
+
+dialog::backdrop {               /* lớp tối phía sau hộp thoại */
     background: rgba(33, 36, 77, 0.6);
 }
-#gy-dialog {
+
+#gy-dialog {                     /* hộp thoại gợi ý nhỏ hơn hộp so sánh */
     width: min(680px, 94vw);
 }
-.dlg-head {
+
+.dlg-head {                      /* thanh tiêu đề dính trên cùng hộp thoại */
     position: sticky;
     top: 0;
     z-index: 1;
@@ -443,29 +548,35 @@ dialog::backdrop {
     background: white;
     border-bottom: 1px solid var(--border);
 }
+
 .dlg-head h2 {
     margin: 0;
     font-size: 1.2rem;
 }
-.dlg-close {
+
+.dlg-close {                     /* nút ✕ */
     font-size: 1.2rem;
     color: var(--text);
     background: none;
     border: 0;
     cursor: pointer;
 }
+
 .dlg-body {
     padding: 16px 20px 24px;
 }
+
 .table-wrap {
     padding: 16px 20px 24px;
-    overflow-x: auto;
+    overflow-x: auto;            /* bảng rộng quá thì vuốt ngang */
 }
+
 .cmp-table {
     width: 100%;
     min-width: 520px;
     border-collapse: collapse;
 }
+
 .cmp-table th,
 .cmp-table td {
     padding: 10px 12px;
@@ -474,26 +585,57 @@ dialog::backdrop {
     border-bottom: 1px solid var(--border);
     font-size: 0.95rem;
 }
-.cmp-table thead th {
+
+.cmp-table thead th {            /* hàng tên sản phẩm (nền tím) */
     color: white;
     background: var(--violet);
 }
-.cmp-table tbody th {
-    width: 130px;
+
+.cmp-table thead th.cmp-corner { /* ô góc trái chữ "Thông số" */
+    width: 90px;
+    vertical-align: bottom;
+    font-size: 0.85rem;
+    font-weight: normal;
+    opacity: 0.85;
+}
+
+.cmp-table tbody th {            /* cột tên tiêu chí bên trái */
+    width: 90px;
     color: var(--text-muted);
     font-weight: bold;
 }
+
 .cmp-table ul {
     margin: 0;
     padding-left: 18px;
 }
 
-/* ===== Bộ lọc gợi ý ===== */
-.advisor-form {
+.cmp-pic {                       /* khung ảnh/icon trong đầu cột bảng so sánh */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;                /* độ cao khung ảnh */
+    margin-bottom: 8px;
+    font-size: 2.6rem;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.cmp-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+/* ===== [9] FORM BỘ LỌC GỢI Ý + KẾT QUẢ ===== */
+.advisor-form {                  /* lưới các ô chọn */
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 12px;
 }
+
 .advisor-form label {
     display: flex;
     flex-direction: column;
@@ -501,6 +643,7 @@ dialog::backdrop {
     font-size: 0.9rem;
     color: var(--text-muted);
 }
+
 .advisor-form select {
     padding: 10px 12px;
     font-size: 1rem;
@@ -509,24 +652,50 @@ dialog::backdrop {
     border: 1px solid var(--border);
     border-radius: 8px;
 }
-.advisor-form select:disabled {
+
+.advisor-form select:disabled {  /* ô Nhánh khi chưa chọn loại */
     color: var(--text-muted);
     background: var(--bg);
 }
-.advisor-actions {
+
+.range-field {                   /* khối khoảng giá Từ - Đến, chiếm trọn hàng */
+    grid-column: 1 / -1;
+}
+
+.range-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.range-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.advisor-actions {               /* hàng nút "Gợi ý cho mình" + "Đặt lại" */
     grid-column: 1 / -1;
     display: flex;
     gap: 10px;
 }
-.advisor-result {
+
+.advisor-result {                /* vùng hiện kết quả gợi ý */
     display: grid;
     gap: 12px;
     margin-top: 16px;
 }
+
 .advisor-result:empty {
     margin-top: 0;
 }
-.gy-item {
+
+.gy-item {                       /* một kết quả gợi ý */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -537,33 +706,46 @@ dialog::backdrop {
     border-left: 4px solid var(--pink);
     border-radius: 12px;
 }
+
 .gy-icon {
     font-size: 2rem;
 }
+
 .gy-body {
     flex: 1 1 200px;
 }
+
 .gy-body h3 {
     margin: 0;
     font-size: 1.05rem;
 }
+
 .gy-gia {
     margin-left: 6px;
     font-weight: bold;
     color: var(--violet);
 }
+
 .gy-body p {
     margin: 2px 0 0;
     font-size: 0.9rem;
     color: var(--text-muted);
 }
-.gy-note {
+
+.gy-actions {                    /* nút "Chi tiết" + ô So sánh trong kết quả */
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.gy-note {                       /* dòng ghi chú / thông báo nhỏ */
     margin: 4px 0 0;
     font-size: 0.85rem;
     color: var(--text-muted);
 }
 
-/* ===== Thanh so sánh + nút lên đầu trang ===== */
+
+/* ===== [10] THANH SO SÁNH DƯỚI ĐÁY + NÚT LÊN ĐẦU TRANG ===== */
 .cmp-bar {
     position: fixed;
     left: 0;
@@ -580,14 +762,17 @@ dialog::backdrop {
     background: var(--navy);
     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
 }
-.cmp-bar[hidden] {
+
+.cmp-bar[hidden] {               /* bắt buộc: không có dòng này thì thuộc tính hidden bị display:flex đè mất */
     display: none;
 }
+
 .cmp-actions {
     display: flex;
     gap: 8px;
 }
-.to-top {
+
+.to-top {                        /* nút tròn ^ */
     position: fixed;
     right: 16px;
     bottom: 16px;
@@ -605,17 +790,21 @@ dialog::backdrop {
     box-shadow: 0 4px 12px rgba(33, 36, 77, 0.3);
     cursor: pointer;
 }
+
 .to-top:hover {
     background: var(--purple);
 }
-.to-top[hidden] {
+
+.to-top[hidden] {                /* giống .cmp-bar[hidden] ở trên */
     display: none;
 }
-body.has-cmp .to-top {
+
+body.has-cmp .to-top {           /* khi thanh so sánh hiện, nâng nút ^ lên tránh bị che */
     bottom: 96px;
 }
 
-/* ===== Footer ===== */
+
+/* ===== [11] FOOTER ===== */
 footer {
     margin-top: 48px;
     padding: 24px 20px;
@@ -624,116 +813,61 @@ footer {
     color: var(--cyan);
     background-color: var(--navy);
 }
+
 footer p {
     margin: 4px 0;
 }
-body.has-cmp footer {
+
+body.has-cmp footer {            /* chừa chỗ để thanh so sánh không che footer */
     padding-bottom: 90px;
 }
 
-/* ===== Màn từ 768px ===== */
+
+/* ===== [12] MÀN HÌNH TỪ 768px TRỞ LÊN (MÁY TÍNH / TABLET) ===== */
+/* Chỉ ghi những thứ khác so với bản điện thoại ở trên */
 @media (min-width: 768px) {
     .site-header {
-        padding: 16px 40px;
+        padding: 30px 40px;
     }
+
     .brand {
-        font-size: 1.3rem;
+        font-size: 2.2rem;
     }
-    .menu-toggle {
+
+    .menu-toggle {               /* máy tính: ẩn nút ☰ */
         display: none;
     }
+
     .site-header nav,
-    .site-header nav.open {
+    .site-header nav.open {      /* máy tính: menu luôn hiện, xếp ngang */
         display: flex;
         flex-basis: auto;
         flex-direction: row;
         gap: 24px;
     }
+
     .site-header nav a {
         padding: 4px 0;
+        font-size: 1.05rem;
     }
+
     .hero h1 {
         font-size: 2.3rem;
     }
+
     .toolbar {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
     }
+
     .info-row {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
     }
+
     main {
         padding: 30px 24px;
     }
-}
-
-/* ===== Gạch ngang ngăn các phần ===== */
-.divider {
-    height: 0;
-    margin: 28px 0;
-    border: 0;
-    border-top: 1px solid var(--border);
-}
-
-/* ===== Ảnh trong bảng so sánh ===== */
-.cmp-pic {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 90px;
-    margin-bottom: 8px;
-    font-size: 2.6rem;
-    background: rgba(255, 255, 255, 0.92);
-    border-radius: 8px;
-    overflow: hidden;
-}
-.cmp-pic img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-/* ===== Ô nhập khoảng giá (Từ - Đến) ===== */
-.range-field {
-    grid-column: 1 / -1;
-}
-.range-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 6px;
-}
-.range-row input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px 12px;
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-}
-
-/* ===== Ô góc trái bảng so sánh ===== */
-.cmp-table thead th.cmp-corner {
-    width: 90px;
-    vertical-align: bottom;
-    font-size: 0.85rem;
-    font-weight: normal;
-    opacity: 0.85;
-}
-.cmp-table tbody th {
-    width: 90px;
-}
-.cmp-pic {
-    height: 70px;
-}
-/* ===== Thu nhỏ ô khoảng giá ===== */
-.range-row {
-    gap: 8px;
-    margin-top: 4px;
-}
-.range-row input {
-    padding: 6px 10px;
-    font-size: 0.9rem;
 }
