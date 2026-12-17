@@ -3,12 +3,12 @@
    ---------------------------------------------------------------------
    MỤC LỤC (tìm bằng Ctrl+F theo số mục, ví dụ "1."):
    1. DỮ LIỆU: link Google Sheets, loại, nhánh, thương hiệu, chữ trên nút
-   2. NỘI DUNG phần "Cách chọn mua" (HUONG_DAN)
+   2. NỘI DUNG phần "Cẩm nang chọn đàn" (HUONG_DAN)
    3. TRẠNG THÁI của trang (state)
    4. HÀM TIỆN ÍCH (bỏ dấu, định dạng giá, lọc + sắp xếp)
-   5. VẼ GIAO DIỆN (thẻ sản phẩm, chip, danh sách, phần Cách chọn mua)
-   6. SO SÁNH (thanh dưới đáy + bảng so sánh)
-   7. GỢI Ý NHANH (hộp thoại bộ lọc nhiều bước)
+   5. VẼ GIAO DIỆN (thẻ sản phẩm, chip, danh sách, phần Cẩm nang)
+   6. SO SÁNH (thanh dưới đáy, bảng so sánh, lịch sử)
+   7. BỘ LỌC GỢI Ý (hộp thoại mở từ ô nổi)
    8. SỰ KIỆN (bấm, gõ, chọn...)
    9. KHỞI ĐỘNG (chạy khi mở trang, tải sản phẩm từ Google Sheets)
    ===================================================================== */
@@ -18,7 +18,7 @@
    1. DỮ LIỆU: sản phẩm nằm trong Google Sheets, KHÔNG viết trong file này
    Muốn thêm/sửa sản phẩm: sửa trên bảng tính, web tự đọc khi mở trang.
    Tên các cột (dòng đầu của bảng, không đổi):
-   id, ten, loai, nhanh, hang, tinhTrang, gia, moTa, uu, nhuoc, anh, link
+   id, ten, loai, nhanh, hang, tinhTrang, gia, moTa, uu, nhuoc, anh, link, phuHop
    - id: không trùng nhau
    - loai: một trong các khóa của LOAI bên dưới (piano, keyboard...)
    - nhanh, hang: ghi trùng tên trong NHANH, HANG bên dưới
@@ -27,6 +27,7 @@
    - uu, nhuoc: nhiều ý thì ngăn bằng dấu ;
    - anh: link ảnh, để trống thì dùng biểu tượng
    - link: link affiliate, chưa có thì ghi #
+   - phuHop: nhạc cụ này phù hợp với ai (để trống thì không hiện)
    ===================================================== */
 
 /* Link CSV của bảng sản phẩm (Google Sheets đã "Công bố lên web") */
@@ -36,7 +37,7 @@ const LINK_BANG = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_r-aGpHh4NW
 const NGAY_CAP_NHAT = '2026-12-15';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
 
 /* Chữ trên nút dẫn sang sàn bán */
-const CHU_NUT_MUA = 'Chi tiết';      // dùng ở thẻ, bảng so sánh, kết quả gợi ý
+const CHU_NUT_MUA = 'Xem nơi bán';      // dùng ở thẻ, bảng so sánh, kết quả gợi ý
 
 /* Các loại nhạc cụ: key (piano, guitar...) là mã dùng trong dữ liệu; ten là chữ hiện trên chip và nhãn; icon là emoji */
 const LOAI = {
@@ -78,7 +79,7 @@ const THONG_BAO_TAI = {
 };
 
 /* =====================================================
-   2. NỘI DUNG PHẦN "CÁCH CHỌN MUA"
+   2. NỘI DUNG PHẦN "CẨM NANG CHỌN ĐÀN"
    Hiện ở cuối trang, đổi theo chip đang chọn.
    - tomTat: câu tóm tắt hiện khi chọn chip "Tất cả"
    - moTa, nhanh, cachChon: hiện khi chọn một loại cụ thể
@@ -194,6 +195,18 @@ const HUONG_DAN = {
     }
 };
 
+/* Đọc / ghi dữ liệu lưu trên trình duyệt của người xem (yêu thích, lịch sử).
+   Bọc try/catch vì có trình duyệt chặn lưu trữ, khi đó web vẫn chạy bình thường */
+function docLuu(ten) {
+    try {
+        const v = JSON.parse(localStorage.getItem(ten));
+        return Array.isArray(v) ? v : [];
+    } catch { return []; }
+}
+function ghiLuu(ten, giaTri) {
+    try { localStorage.setItem(ten, JSON.stringify(giaTri)); } catch { /* không lưu được thì thôi */ }
+}
+
 /* =====================================================
    3. TRẠNG THÁI CỦA TRANG
    Những thứ trang cần nhớ trong lúc người dùng thao tác
@@ -202,9 +215,16 @@ const state = {
     tuKhoa: '',
     loai: 'tat-ca',
     sapXep: 'mac-dinh',
-    chon: new Set()        // id các sản phẩm đang chọn để so sánh
+    chon: new Set(),       // id các sản phẩm đang chọn để so sánh
+    trang: 1,              // trang đang xem
+    chiYeuThich: false,    // đang bật nút "Yêu thích" hay không
+    yeuThich: new Set(docLuu('yeuThich')),   // id các sản phẩm đã thả tim
+    lichSu: docLuu('lichSuSoSanh')           // mỗi phần tử là mảng id của một lần so sánh, mới nhất đứng đầu
 };
 const TOI_DA_SO_SANH = 3;   // số sản phẩm tối đa được so sánh cùng lúc
+const SO_THE_MOI_TRANG = 15;
+const TOI_DA_LICH_SU = 20;  // chỉ nhớ 20 lần so sánh gần nhất
+const SO_DONG_LICH_SU = 3;  // số dòng lịch sử thấy được, hơn thì cuộn
 
 /* =====================================================
    4. HÀM TIỆN ÍCH
@@ -241,11 +261,16 @@ function locVaSapXep() {
     let ds = nhacCu.filter(x => {
         const dungLoai = state.loai === 'tat-ca' || x.loai === state.loai;
         const dungTen = q === '' || boDau([x.ten, LOAI[x.loai].ten, x.hang, x.nhanh].join(' ')).includes(q);
-        return dungLoai && dungTen;
+        const dungTim = !state.chiYeuThich || state.yeuThich.has(x.id);
+        return dungLoai && dungTen && dungTim;
     });
     if (state.sapXep === 'gia-tang') ds.sort((a, b) => a.gia - b.gia);
     if (state.sapXep === 'gia-giam') ds.sort((a, b) => b.gia - a.gia);
-    if (state.sapXep === 'ten')      ds.sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
+    const theoChu = (a, b) => a.localeCompare(b, 'vi');
+    if (state.sapXep === 'ten')       ds.sort((a, b) => theoChu(a.ten, b.ten));
+    if (state.sapXep === 'ten-nguoc') ds.sort((a, b) => theoChu(b.ten, a.ten));
+    if (state.sapXep === 'hang')      ds.sort((a, b) => theoChu(a.hang, b.hang) || theoChu(a.ten, b.ten));
+    if (state.sapXep === 'dong')      ds.sort((a, b) => theoChu(a.nhanh, b.nhanh) || theoChu(a.ten, b.ten));
     return ds;
 }
 
@@ -301,6 +326,7 @@ function taoDanhSach(bang) {
             tinhTrang: r.tinhTrang || 'Mới', gia,
             moTa: r.moTa || '', uu: tach(r.uu), nhuoc: tach(r.nhuoc),
             anh: r.anh || '',
+            phuHop: r.phuHop || '',
             link: /^https?:\/\//i.test(r.link) ? r.link : '#'
         });
     });
@@ -313,6 +339,16 @@ function taoDanhSach(bang) {
 const elDanhSach = document.querySelector('#danh-sach');
 const elChips    = document.querySelector('#chips');
 const elDem      = document.querySelector('#dem');
+const elPhanTrang = document.querySelector('#phan-trang');
+const elLocTim   = document.querySelector('#yt-loc');
+
+/* Nút trái tim (dùng ở thẻ và kết quả gợi ý) */
+function veTim(x) {
+    const co = state.yeuThich.has(x.id);
+    return `<button type="button" class="tim" data-tim="${x.id}" aria-pressed="${co}" aria-label="Yêu thích ${x.ten}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.9 1.1 5.3 3 1.4-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+    </button>`;
+}
 
 /* HTML của một thẻ sản phẩm. Muốn đổi cách thẻ hiển thị thì sửa ở đây (và CSS mục [6]) */
 function veCard(x) {
@@ -325,11 +361,12 @@ function veCard(x) {
 
     return `
         <article class="card">
-            <div class="card-media">${media}<span class="badge">${LOAI[x.loai].ten}</span></div>
+            <div class="card-media">${media}<span class="badge">${LOAI[x.loai].ten}</span>${veTim(x)}</div>
             <h3>${x.ten}</h3>
             <p class="meta">${x.nhanh}</p>
             <p class="desc">${x.moTa}</p>
             <ul class="pros">${uu}${nhuoc}</ul>
+            ${x.phuHop ? `<p class="fit"><b>Phù hợp với:</b> ${x.phuHop}</p>` : ''}
             <p class="price-row"><span class="price">${formatGia(x.gia)}</span><small>Giá tham khảo</small></p>
             <div class="card-actions">
                 <a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>
@@ -349,27 +386,50 @@ function veChips() {
     `).join('');
 }
 
-/* Vẽ lại danh sách thẻ + dòng "Hiển thị ... nhạc cụ". Gọi mỗi khi bộ lọc thay đổi */
+/* Vẽ lại danh sách thẻ, dòng "Hiển thị ..." và nút chuyển trang. Gọi mỗi khi bộ lọc thay đổi */
 function render() {
+    veNutYeuThich();
     if (trangThaiTai !== 'xong') {           // chưa có dữ liệu thì chỉ hiện thông báo
         elDem.textContent = '';
+        elPhanTrang.innerHTML = '';
         elDanhSach.innerHTML = `<div class="empty">${THONG_BAO_TAI[trangThaiTai]}</div>`;
         return;
     }
     const ds = locVaSapXep();
-    elDem.textContent = `Hiển thị ${ds.length} / ${nhacCu.length} nhạc cụ`;
-    elDanhSach.innerHTML = ds.length
-        ? ds.map(veCard).join('')
-        : `<div class="empty">Không tìm thấy nhạc cụ phù hợp. Thử đổi từ khóa hoặc chọn "Tất cả".</div>`;
+    const soTrang = Math.max(1, Math.ceil(ds.length / SO_THE_MOI_TRANG));
+    state.trang = Math.min(state.trang, soTrang);
+    const dau = (state.trang - 1) * SO_THE_MOI_TRANG;
+    const trangNay = ds.slice(dau, dau + SO_THE_MOI_TRANG);
+
+    elDem.textContent = soTrang > 1
+        ? `Hiển thị ${dau + 1}–${dau + trangNay.length} trong ${ds.length} nhạc cụ`
+        : `Hiển thị ${ds.length} / ${nhacCu.length} nhạc cụ`;
+
+    const rong = state.chiYeuThich
+        ? 'Chưa có nhạc cụ yêu thích nào ở mục này. Bấm hình trái tim trên thẻ để lưu.'
+        : 'Không tìm thấy nhạc cụ phù hợp. Thử đổi từ khóa hoặc chọn "Tất cả".';
+    elDanhSach.innerHTML = ds.length ? trangNay.map(veCard).join('') : `<div class="empty">${rong}</div>`;
+
+    elPhanTrang.innerHTML = soTrang < 2 ? '' : Array.from({ length: soTrang }, (_, i) => `
+        <button type="button" class="page-btn" data-trang="${i + 1}"
+                ${i + 1 === state.trang ? 'aria-current="page"' : ''}>Trang ${i + 1}</button>
+    `).join('');
 }
 
-/* Vẽ phần "Cách chọn mua" ở cuối trang theo chip đang chọn (nội dung lấy từ HUONG_DAN) */
+/* Chữ và trạng thái của nút "Yêu thích" cạnh chip */
+function veNutYeuThich() {
+    const n = nhacCu.filter(x => state.yeuThich.has(x.id)).length;
+    elLocTim.textContent = `${state.chiYeuThich ? '♥' : '♡'} Yêu thích${n ? ` (${n})` : ''}`;
+    elLocTim.setAttribute('aria-pressed', state.chiYeuThich);
+}
+
+/* Vẽ phần "Cẩm nang chọn đàn" theo chip đang chọn (nội dung lấy từ HUONG_DAN) */
 function veHuongDan() {
     const elTieuDe = document.querySelector('#cc-tieu-de');
     const elNoiDung = document.querySelector('#cc-noi-dung');
 
     if (state.loai === 'tat-ca') {
-        elTieuDe.textContent = 'Cách chọn mua cho người mới';
+        elTieuDe.textContent = 'Cẩm nang chọn đàn';
         elNoiDung.innerHTML = `
             <p class="g-mota">Chọn một loại nhạc cụ ở phía trên để xem mô tả, các dòng phổ biến và cách chọn riêng. Dưới đây là gợi ý nhanh cho từng loại:</p>
             <div class="tips-grid">
@@ -427,19 +487,69 @@ function listHtml(arr) {
     return '<ul>' + arr.map(t => `<li>${t}</li>`).join('') + '</ul>';
 }
 
+/* Ghi một lần so sánh vào lịch sử; so sánh lại đúng bộ đó thì đưa lên đầu */
+function luuLichSu(ids) {
+    const khoa = a => [...a].sort().join('|');
+    state.lichSu = [ids, ...state.lichSu.filter(a => khoa(a) !== khoa(ids))].slice(0, TOI_DA_LICH_SU);
+    ghiLuu('lichSuSoSanh', state.lichSu);
+    veLichSu();
+}
+
+/* Bảng lịch sử. Chọn chip loại nào thì chỉ hiện lần so sánh có nhạc cụ loại đó */
+function veLichSu() {
+    const el = document.querySelector('#ls-noi-dung');
+    if (trangThaiTai !== 'xong') {
+        el.innerHTML = `<p class="g-mota">${THONG_BAO_TAI[trangThaiTai]}</p>`;
+        return;
+    }
+    const dong = state.lichSu
+        .map(ids => ids.map(layNhacCu).filter(Boolean))        // bỏ sản phẩm đã xóa khỏi bảng
+        .filter(ds => ds.length >= 2)
+        .filter(ds => state.loai === 'tat-ca' || ds.some(x => x.loai === state.loai));
+
+    if (!dong.length) {
+        el.innerHTML = '<p class="g-mota">Chưa có lần so sánh nào ở mục này.</p>';
+        return;
+    }
+    const cot = [...Array(TOI_DA_SO_SANH).keys()];
+    el.innerHTML = `
+        <div class="history-wrap">
+            <table class="history-table">
+                <thead><tr>${cot.map(i => `<th>Nhạc cụ ${i + 1}</th>`).join('')}<th class="history-action"></th></tr></thead>
+                <tbody>${dong.map(ds => `<tr>${cot.map(i => `<td>${ds[i] ? ds[i].ten : '—'}</td>`).join('')}
+                    <td class="history-action"><button type="button" class="btn" data-xem="${ds.map(x => x.id).join('|')}">So sánh</button></td></tr>`).join('')}</tbody>
+            </table>
+        </div>`;
+    catLichSu();
+}
+
+/* Giới hạn chiều cao bảng lịch sử vừa đúng SO_DONG_LICH_SU dòng */
+function catLichSu() {
+    const khung = document.querySelector('.history-wrap');
+    if (!khung) return;
+    const hang = [...khung.querySelectorAll('tbody tr')];
+    if (hang.length <= SO_DONG_LICH_SU) return;
+    const cao = hang.slice(0, SO_DONG_LICH_SU)
+        .reduce((tong, tr) => tong + tr.offsetHeight, khung.querySelector('thead').offsetHeight);
+    khung.style.maxHeight = cao + 2 + 'px';
+}
+
 /* Dựng bảng so sánh và mở hộp thoại. Muốn thêm/bớt dòng trong bảng thì sửa mảng "dong" */
-function moSoSanh() {
-    const ds = [...state.chon].map(layNhacCu);
+function moSoSanh(idsCu) {
+    const tuLichSu = Array.isArray(idsCu);      // mở lại từ lịch sử hay từ thanh so sánh
+    const ds = (tuLichSu ? idsCu : [...state.chon]).map(layNhacCu).filter(Boolean);
     if (ds.length < 2) return;
+    if (!tuLichSu) luuLichSu(ds.map(x => x.id));
 
     const dong = [
         ['Loại',          x => LOAI[x.loai].ten],
-        ['Nhánh',         x => x.nhanh],
+        ['Dòng đàn',      x => x.nhanh],
         ['Thương hiệu',   x => x.hang],
         ['Giá tham khảo', x => `<span class="price">${formatGia(x.gia)}</span>`],
         ['Tình trạng',    x => x.tinhTrang],
         ['Ưu điểm',       x => listHtml(x.uu)],
         ['Nhược điểm',    x => listHtml(x.nhuoc)],
+        ['Phù hợp với',   x => x.phuHop || '—'],
         ['',              x => `<a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>`]
     ];
 
@@ -455,8 +565,8 @@ function moSoSanh() {
 }
 
 /* =====================================================
-   7. GỢI Ý NHANH (hộp thoại bộ lọc nhiều bước)
-   Thứ tự lọc: Loại -> Nhánh -> Thương hiệu -> Tình trạng -> Khoảng giá
+   7. BỘ LỌC GỢI Ý (hộp thoại mở từ ô nổi)
+   Thứ tự lọc: Loại -> Dòng đàn -> Thương hiệu -> Tình trạng -> Khoảng giá
    ===================================================== */
 
 /* Gom các phần tử của hộp thoại gợi ý vào một chỗ cho dễ gọi: gy.loai, gy.nhanh... */
@@ -490,7 +600,7 @@ function capNhatHang() {
 /* Ô Nhánh: lấy từ NHANH theo loại đang chọn; chưa chọn loại thì khóa ô này */
 function capNhatNhanh() {
     const loai = gy.loai.value;
-    dienOption(gy.nhanh, loai ? NHANH[loai] : [], loai ? 'Tất cả nhánh' : 'Chọn loại trước');
+    dienOption(gy.nhanh, loai ? NHANH[loai] : [], loai ? 'Tất cả dòng đàn' : 'Chọn loại trước');
     gy.nhanh.disabled = !loai;
     capNhatHang();
 }
@@ -537,7 +647,7 @@ function timGoiY(e) {
         gy.ketQua.innerHTML = `<p class="gy-note">Chưa có sản phẩm nào khớp các điều kiện này.${
             vuot
                 ? ` Sản phẩm gần nhất nhưng nằm ngoài khoảng giá: <b>${vuot.ten}</b> (${formatGia(vuot.gia)}).`
-                : ' Nhánh hoặc tình trạng này đang được cập nhật thêm. Bạn thử bỏ bớt một điều kiện nhé.'
+                : ' Dòng đàn hoặc tình trạng này đang được cập nhật thêm. Bạn thử bỏ bớt một điều kiện nhé.'
         }</p>`;
         return;
     }
@@ -560,6 +670,7 @@ function timGoiY(e) {
                     <p>${ly.join('. ')}</p>
                 </div>
                 <div class="gy-actions">
+                    ${veTim(x)}
                     <a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>
                     <label class="cmp"><input type="checkbox" data-gy-id="${x.id}" ${state.chon.has(x.id) ? 'checked' : ''}> So sánh</label>
                 </div>
@@ -577,23 +688,57 @@ function timGoiY(e) {
 /* Gõ vào ô tìm kiếm */
 document.querySelector('#o-tim').addEventListener('input', e => {
     state.tuKhoa = e.target.value;
+    state.trang = 1;
     render();
+    // Ô tìm nằm trên header: đang ở chỗ khác thì cuộn về danh sách để thấy kết quả
+    const top = elTraCuu.getBoundingClientRect().top;
+    if (state.tuKhoa && (top < 0 || top > 150)) elTraCuu.scrollIntoView();
 });
 
 /* Đổi cách sắp xếp */
 document.querySelector('#sap-xep').addEventListener('change', e => {
     state.sapXep = e.target.value;
+    state.trang = 1;
     render();
 });
 
-/* Bấm chip: đổi loại, vẽ lại chip + danh sách + phần Cách chọn mua */
+/* Bấm chip: đổi loại, vẽ lại chip + danh sách + cẩm nang + lịch sử */
 elChips.addEventListener('click', e => {
     const btn = e.target.closest('.chip');
     if (!btn) return;
     state.loai = btn.dataset.loai;
+    state.trang = 1;
     veChips();
     render();
     veHuongDan();
+    veLichSu();
+});
+
+/* Nút "Yêu thích" cạnh chip */
+elLocTim.addEventListener('click', () => {
+    state.chiYeuThich = !state.chiYeuThich;
+    state.trang = 1;
+    render();
+});
+
+/* Bấm trái tim (ở thẻ hoặc trong kết quả gợi ý) */
+document.addEventListener('click', e => {
+    const nut = e.target.closest('[data-tim]');
+    if (!nut) return;
+    const id = nut.dataset.tim;
+    if (!state.yeuThich.delete(id)) state.yeuThich.add(id);
+    ghiLuu('yeuThich', [...state.yeuThich]);
+    document.querySelectorAll('[data-tim]').forEach(b => b.setAttribute('aria-pressed', state.yeuThich.has(b.dataset.tim)));
+    if (state.chiYeuThich) render(); else veNutYeuThich();
+});
+
+/* Bấm số trang */
+elPhanTrang.addEventListener('click', e => {
+    const nut = e.target.closest('[data-trang]');
+    if (!nut) return;
+    state.trang = Number(nut.dataset.trang);
+    render();
+    elTraCuu.scrollIntoView();
 });
 
 /* Tick ô "So sánh" ở thẻ sản phẩm (tối đa TOI_DA_SO_SANH sản phẩm) */
@@ -627,7 +772,7 @@ elDialog.addEventListener('click', e => {
     if (e.target === elDialog) elDialog.close();   // bấm ra ngoài thì đóng
 });
 
-/* Hộp thoại gợi ý nhanh: mở, đóng, đổi loại thì cập nhật nhánh/hãng, gửi form, đặt lại */
+/* Hộp thoại bộ lọc gợi ý: mở, đóng, đổi loại thì cập nhật nhánh/hãng, gửi form, đặt lại */
 document.querySelector('#gy-open').addEventListener('click', () => gy.dialog.showModal());
 document.querySelector('#gy-close').addEventListener('click', () => gy.dialog.close());
 gy.dialog.addEventListener('click', e => {
@@ -642,6 +787,7 @@ document.querySelector('#gy-reset').addEventListener('click', () => {
 });
 
 /* Menu ☰ (chỉ hiện trên điện thoại) */
+const elTraCuu = document.querySelector('#tra-cuu');
 const btnMenu = document.querySelector('#menu-toggle');
 const elNav = document.querySelector('#main-nav');
 btnMenu.addEventListener('click', () => {
@@ -676,14 +822,32 @@ gy.ketQua.addEventListener('change', e => {
     state.chon.add(x.id);
     state.loai = x.loai;                     // về trang chủ với chip của loại này
     state.tuKhoa = '';
+    state.chiYeuThich = false;
     document.querySelector('#o-tim').value = '';
+    // Mở đúng trang có sản phẩm vừa chọn
+    state.trang = Math.floor(locVaSapXep().findIndex(p => p.id === x.id) / SO_THE_MOI_TRANG) + 1;
     gy.dialog.close();
     veChips();
     render();
     veHuongDan();
+    veLichSu();
     capNhatThanhSoSanh();
-    document.querySelector('#tra-cuu').scrollIntoView({ behavior: 'smooth' });
+    elTraCuu.scrollIntoView({ behavior: 'smooth' });
 });
+
+/* Nút "So sánh" trong bảng lịch sử: mở lại bảng so sánh của lần đó */
+document.querySelector('#ls-noi-dung').addEventListener('click', e => {
+    const nut = e.target.closest('[data-xem]');
+    if (nut) moSoSanh(nut.dataset.xem.split('|'));
+});
+
+/* Thanh so sánh cao bao nhiêu thì đẩy các nút nổi lên bấy nhiêu */
+new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--cmp-h', elBar.offsetHeight + 'px');
+}).observe(elBar);
+
+/* Đổi cỡ cửa sổ thì tính lại chiều cao bảng lịch sử */
+window.addEventListener('resize', veLichSu);
 
 /* Nút lên đầu trang */
 const btnLen = document.querySelector('#to-top');
@@ -708,6 +872,7 @@ khoiTaoGoiY();
 veChips();
 render();
 veHuongDan();
+veLichSu();
 capNhatThanhSoSanh();
 
 /* Tải sản phẩm từ Google Sheets rồi vẽ lại danh sách */
@@ -723,5 +888,6 @@ async function taiDuLieu() {
         trangThaiTai = 'loi';
     }
     render();
+    veLichSu();
 }
 taiDuLieu();
