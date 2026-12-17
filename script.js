@@ -350,13 +350,11 @@ function veTim(x) {
     </button>`;
 }
 
-/* HTML của một thẻ sản phẩm. Muốn đổi cách thẻ hiển thị thì sửa ở đây (và CSS mục [6]) */
+/* HTML của một thẻ sản phẩm (bản gọn). Ưu, nhược điểm xem trong "Xem chi tiết" */
 function veCard(x) {
     const media = x.anh
         ? `<img src="${x.anh}" alt="${x.ten}" loading="lazy">`
         : `<span aria-hidden="true">${LOAI[x.loai].icon}</span>`;
-    const uu = x.uu.map(t => `<li class="plus">${t}</li>`).join('');
-    const nhuoc = x.nhuoc.map(t => `<li class="minus">${t}</li>`).join('');
     const checked = state.chon.has(x.id) ? 'checked' : '';
 
     return `
@@ -365,16 +363,50 @@ function veCard(x) {
             <h3>${x.ten}</h3>
             <p class="meta">${x.nhanh}</p>
             <p class="desc">${x.moTa}</p>
-            <ul class="pros">${uu}${nhuoc}</ul>
             ${x.phuHop ? `<p class="fit"><b>Phù hợp với:</b> ${x.phuHop}</p>` : ''}
             <p class="price-row"><span class="price">${formatGia(x.gia)}</span><small>Giá tham khảo</small></p>
             <div class="card-actions">
+                <button type="button" class="btn-outline" data-chi-tiet="${x.id}">Xem chi tiết</button>
                 <a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>
                 <label class="cmp"><input type="checkbox" data-id="${x.id}" ${checked}> So sánh</label>
             </div>
         </article>
     `;
 }
+
+/* Mở hộp thoại dùng chung cho "Xem chi tiết" và "So sánh" */
+function moHopThoai(tieuDe, laChiTiet) {
+    elDialog.querySelector('.dlg-head h2').textContent = tieuDe;
+    elDialog.classList.toggle('chi-tiet', laChiTiet);
+    elDialog.showModal();
+    elDialog.scrollTop = 0;
+}
+
+/* Thông tin đầy đủ của một nhạc cụ, các phần cách nhau bằng đường ngang */
+function moChiTiet(id) {
+    const x = layNhacCu(id);
+    const muc = (tieuDe, ds, kieu) => ds.length
+        ? `<hr><h3>${tieuDe}</h3><ul class="pros">${ds.map(t => `<li class="${kieu}">${t}</li>`).join('')}</ul>`
+        : '';
+
+    elBody.innerHTML = `
+        ${x.anh ? `<img class="ct-anh" src="${x.anh}" alt="${x.ten}">` : ''}
+        <p class="meta">${[LOAI[x.loai].ten, x.nhanh, x.hang, x.tinhTrang].filter(Boolean).join(' · ')}</p>
+        <p>${x.moTa}</p>
+        ${muc('Ưu điểm', x.uu, 'plus')}
+        ${muc('Nhược điểm', x.nhuoc, 'minus')}
+        ${x.phuHop ? `<hr><h3>Phù hợp với</h3><p>${x.phuHop}</p>` : ''}
+        <hr>
+        <p><span class="price">${formatGia(x.gia)}</span> <small>Giá tham khảo</small></p>
+        <a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>
+    `;
+    moHopThoai(x.ten, true);
+}
+
+elDanhSach.addEventListener('click', e => {
+    const nut = e.target.closest('[data-chi-tiet]');
+    if (nut) moChiTiet(nut.dataset.chiTiet);
+});
 
 /* Vẽ hàng chip: Tất cả + từng loại, chip đang chọn có class "active" */
 function veChips() {
@@ -561,7 +593,7 @@ function moSoSanh(idsCu) {
             </tbody>
         </table>
     `;
-    elDialog.showModal();
+    moHopThoai('So sánh nhạc cụ', false);
 }
 
 /* =====================================================
