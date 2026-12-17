@@ -34,7 +34,7 @@
 const LINK_BANG = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_r-aGpHh4NW6VEBswFADo5kerRtDeq2Ijp4Lg3H7aXM4gc9FVFxz6MSQPSz44RQLs_NB8JUupYfPB/pub?gid=643293734&single=true&output=csv';
 
 /* Ngày hiện ở dòng "Giá và thông tin cập nhật lần cuối". Định dạng NĂM-THÁNG-NGÀY */
-const NGAY_CAP_NHAT = '2026-12-15';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
+const NGAY_CAP_NHAT = '2026-12-17';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
 
 /* Chữ trên nút dẫn sang sàn bán */
 const CHU_NUT_MUA = 'Xem nơi bán';      // dùng ở thẻ, bảng so sánh, kết quả gợi ý
