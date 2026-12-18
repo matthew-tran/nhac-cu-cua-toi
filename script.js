@@ -37,7 +37,7 @@ const LINK_BANG = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_r-aGpHh4NW
 const NGAY_CAP_NHAT = '2026-12-15';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
 
 /* Chữ trên nút dẫn sang sàn bán */
-const CHU_NUT_MUA = 'Xem nơi bán';      // dùng ở Xem chi tiết và bảng so sánh
+const CHU_NUT_MUA = 'Link mua';      // dùng ở Xem chi tiết và bảng so sánh
 
 /* Màu thường gặp: tên (viết thường, không dấu) -> mã màu để vẽ chấm tròn. Thêm màu mới thì thêm một dòng */
 const MAU_SAC = {
