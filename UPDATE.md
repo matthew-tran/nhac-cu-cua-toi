@@ -39,9 +39,9 @@ Mỗi lần sửa web thì thêm một mục **ở trên cùng** (mục mới nh
 **Tra cứu**
 - Chip lọc theo loại, nút Yêu thích, 7 kiểu sắp xếp, phân trang 15 thẻ mỗi trang. (`script.js` mục 5; `styles.css` [5])
 - Thẻ sản phẩm gọn (ảnh, tên, dòng đàn, mô tả, phù hợp với, "Giá tham khảo", Xem chi tiết, ô So sánh). Thẻ không có link mua. (`script.js` `veCard`; `styles.css` [6])
-- Hộp **Xem chi tiết**: ảnh, ưu và nhược điểm, phù hợp với, màu sắc, giá và nút "Xem nơi bán" (chỉ hiện khi có link thật). (`script.js` `moChiTiet`, `nutNoiBan`; `styles.css` [6])
+- Hộp **Xem chi tiết**: ảnh, ưu và nhược điểm, phù hợp với, màu sắc, giá và nút "Link mua" (chỉ hiện khi có link thật). (`script.js` `moChiTiet`, `nutNoiBan`; `styles.css` [6])
 - Chip màu tô màu thật, hỗ trợ 2 màu bằng `+` (chuyển màu mượt), chữ tự đổi đen hoặc trắng. (`script.js` `MAU_SAC`, `veMau`; `styles.css` `.mau-item`, `.mau-to`)
-- Giá hiển thị là giá sàn, ghi nhãn "Giá tham khảo", không có chữ "Từ".
+- Giá hiển thị là giá sàn, ghi nhãn "Giá tham khảo".
 
 **So sánh, yêu thích, gợi ý**
 - So sánh tối đa 3 nhạc cụ, có lịch sử so sánh (mở lại bằng nút So sánh, lọc theo chip, hiện 3 dòng rồi cuộn). (`script.js` mục 6)
