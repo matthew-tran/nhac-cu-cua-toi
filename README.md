@@ -39,6 +39,7 @@ Dòng đầu của bảng là tên cột, không được đổi:
 
 | Cột | Ý nghĩa | Ghi chú |
 |---|---|---|
+| `capNhat` (tùy chọn) | Ngày cập nhật sản phẩm | Dạng `2026-12-18`, ô định dạng "Văn bản thuần túy". Chỉ có tác dụng khi `script.js` đã có phần ngày tự động |
 | `id` | Mã sản phẩm | Không trùng nhau |
 | `ten` | Tên sản phẩm | |
 | `loai` | Loại | `piano`, `keyboard`, `violin`, `guitar`, `bass`, `trong` |
@@ -52,7 +53,6 @@ Dòng đầu của bảng là tên cột, không được đổi:
 | `link` | Link affiliate | Chưa có thì ghi `#` (nút "Xem nơi bán" sẽ tự ẩn) |
 | `phuHop` | Phù hợp với ai | Để trống thì không hiện |
 | `mau` | Màu sắc | Xem mục 4 |
-| `capNhat` (tùy chọn) | Ngày cập nhật sản phẩm | Dạng `2026-12-18`, ô định dạng "Văn bản thuần túy". Chỉ có tác dụng khi `script.js` đã có phần ngày tự động |
 
 Dòng thiếu `id`, `ten`, `loai`, `gia` hoặc trùng `id` sẽ bị bỏ qua và báo trong Console (F12). Sau khi sửa Sheets, Google cần vài phút để cập nhật bản công bố.
 
@@ -76,7 +76,7 @@ Các chỗ hay chỉnh:
 | Muốn đổi | Sửa ở đâu |
 |---|---|
 | Màu cả web | `styles.css`, mục [1], khối `:root` |
-| Chữ nút mua ("Xem nơi bán") | `script.js`, mục 1, `CHU_NUT_MUA` |
+| Chữ nút mua ("Link mua") | `script.js`, mục 1, `CHU_NUT_MUA` |
 | Ngày "cập nhật lần cuối" | `script.js`, mục 1, `NGAY_CAP_NHAT` (chỉ sửa khi đã kiểm tra lại giá) |
 | Số thẻ mỗi trang, số sản phẩm so sánh tối đa | `script.js`, mục 3, `SO_THE_MOI_TRANG`, `TOI_DA_SO_SANH` |
 | Thêm loại nhạc cụ, dòng đàn, thương hiệu | `script.js`, mục 1: `LOAI`, `NHANH`, `HANG` |
