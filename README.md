@@ -24,7 +24,7 @@ index.html   khung trang (header, các phần, hộp thoại, footer)
 styles.css   giao diện, màu sắc, bố cục
 script.js    chức năng: tải dữ liệu, lọc, so sánh, yêu thích...
 favicon.png, favicon-512.png, apple-touch-icon.png   logo trên tab
-hinh_piano/ ...   thư mục ảnh sản phẩm (nếu dùng ảnh trong repo)
+img/ ...   thư mục ảnh sản phẩm (nếu dùng ảnh trong repo)
 README.md    file này
 UPDATE.md    nhật ký các phiên bản
 ```
