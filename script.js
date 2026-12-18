@@ -157,7 +157,7 @@ const HUONG_DAN = {
     },
     violin: {
         tomTat: 'Chọn đúng cỡ đàn (người lớn thường dùng 4/4), mua trọn bộ có vĩ và hộp, và nhờ thợ hoặc giáo viên chỉnh đàn lần đầu.',
-        moTa: 'Violin là đàn dây kéo vĩ, 4 dây. Đàn không có phím nên người chơi phải tự bấm đúng cao độ, vì vậy chọn đúng đàn và chỉnh đúng ngay từ đầu càng quan trọng.',
+        moTa: 'Violin là đàn dây kéo vĩ, 4 dây. Đàn không có phím nên người chơi phải tự bấm đúng cao độ, vì vậy chọn đúng đàn và chỉnh đúng ngay từ đầu càng quan trọng. Hầu hết mẫu violin có nhiều cỡ (4/4, 3/4, 1/2, 1/4...); giá và thông tin trên trang thường là của cỡ 4/4 dành cho người lớn, các cỡ nhỏ có thể có giá khác.',
         nhanh: [
             { ten: 'Acoustic Violin', mo: 'Thùng gỗ, âm vang tự nhiên. Có nhiều cỡ từ nhỏ đến 4/4 theo chiều dài tay người chơi.' },
             { ten: 'Cỡ đàn: 4/4, 3/4, 1/2, 1/4...', mo: 'Người lớn và thiếu niên thường dùng 4/4. Trẻ nhỏ dùng cỡ nhỏ hơn và đổi lên cỡ lớn khi lớn.' },
