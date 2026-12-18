@@ -18,26 +18,45 @@
    1. DỮ LIỆU: sản phẩm nằm trong Google Sheets, KHÔNG viết trong file này
    Muốn thêm/sửa sản phẩm: sửa trên bảng tính, web tự đọc khi mở trang.
    Tên các cột (dòng đầu của bảng, không đổi):
-   id, ten, loai, nhanh, hang, tinhTrang, gia, moTa, uu, nhuoc, anh, link, phuHop
+   id, ten, loai, nhanh, hang, gia, moTa, uu, nhuoc, anh, link, phuHop, mau
    - id: không trùng nhau
    - loai: một trong các khóa của LOAI bên dưới (piano, keyboard...)
    - nhanh, hang: ghi trùng tên trong NHANH, HANG bên dưới
-   - tinhTrang: Mới hoặc Đã qua sử dụng (để trống = Mới)
    - gia: số tiền
    - uu, nhuoc: nhiều ý thì ngăn bằng dấu ;
    - anh: link ảnh, để trống thì dùng biểu tượng
    - link: link affiliate, chưa có thì ghi #
    - phuHop: nhạc cụ này phù hợp với ai (để trống thì không hiện)
+   - mau: các màu, ngăn bằng dấu ;  (ví dụ: Đen;Trắng;Xanh ngọc:#1abc9c)
    ===================================================== */
 
 /* Link CSV của bảng sản phẩm (Google Sheets đã "Công bố lên web") */
 const LINK_BANG = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_r-aGpHh4NW6VEBswFADo5kerRtDeq2Ijp4Lg3H7aXM4gc9FVFxz6MSQPSz44RQLs_NB8JUupYfPB/pub?gid=643293734&single=true&output=csv';
 
 /* Ngày hiện ở dòng "Giá và thông tin cập nhật lần cuối". Định dạng NĂM-THÁNG-NGÀY */
-const NGAY_CAP_NHAT = '2026-12-17';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
+const NGAY_CAP_NHAT = '2026-12-15';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
 
 /* Chữ trên nút dẫn sang sàn bán */
-const CHU_NUT_MUA = 'Xem nơi bán';      // dùng ở thẻ, bảng so sánh, kết quả gợi ý
+const CHU_NUT_MUA = 'Xem nơi bán';      // dùng ở Xem chi tiết và bảng so sánh
+
+/* Màu thường gặp: tên (viết thường, không dấu) -> mã màu để vẽ chấm tròn. Thêm màu mới thì thêm một dòng */
+const MAU_SAC = {
+    'den': '#222222', 'trang': '#ffffff', 'do': '#d62828', 'xanh duong': '#1f6fd6', 'xanh la': '#2e9e5b',
+    'vang': '#f4c430', 'cam': '#f28c28', 'hong': '#f48fb1', 'tim': '#7b4bc4', 'nau': '#7a4a2a',
+    'xam': '#8d8d8d', 'bac': '#c0c0c0', 'vang dong': '#b08d57', 'kem': '#f3e9d2', 'go': '#b9854f'
+};
+
+/* Một màu thành chấm tròn + tên. Ô trong Sheets có thể ghi "Tên:#mã" để tự chọn màu */
+function veMau(m) {
+    const [ten, ma] = m.split(':').map(t => t.trim());
+    const hex = /^#[0-9a-f]{3,6}$/i.test(ma || '') ? ma : MAU_SAC[boDau(ten)];
+    return `<span class="mau-item">${hex ? `<i class="mau-cham" style="background:${hex}"></i>` : ''}${ten}</span>`;
+}
+
+/* Nút "Xem nơi bán": chỉ có khi sản phẩm đã có link thật */
+function nutNoiBan(x) {
+    return x.link === '#' ? '' : `<a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>`;
+}
 
 /* Các loại nhạc cụ: key (piano, guitar...) là mã dùng trong dữ liệu; ten là chữ hiện trên chip và nhãn; icon là emoji */
 const LOAI = {
@@ -323,7 +342,7 @@ function taoDanhSach(bang) {
         const tach = s => (s || '').split(';').map(t => t.trim()).filter(Boolean);
         ds.push({
             id: r.id, ten: r.ten, loai, nhanh: r.nhanh || '', hang: r.hang || '',
-            tinhTrang: r.tinhTrang || 'Mới', gia,
+            gia, mau: tach(r.mau),
             moTa: r.moTa || '', uu: tach(r.uu), nhuoc: tach(r.nhuoc),
             anh: r.anh || '',
             phuHop: r.phuHop || '',
@@ -364,10 +383,9 @@ function veCard(x) {
             <p class="meta">${x.nhanh}</p>
             <p class="desc">${x.moTa}</p>
             ${x.phuHop ? `<p class="fit"><b>Phù hợp với:</b> ${x.phuHop}</p>` : ''}
-            <p class="price-row"><span class="price">${formatGia(x.gia)}</span><small>Giá tham khảo</small></p>
+            <p class="price-row"><small>Giá tham khảo</small><span class="price">${formatGia(x.gia)}</span></p>
             <div class="card-actions">
                 <button type="button" class="btn-outline" data-chi-tiet="${x.id}">Xem chi tiết</button>
-                <a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>
                 <label class="cmp"><input type="checkbox" data-id="${x.id}" ${checked}> So sánh</label>
             </div>
         </article>
@@ -391,19 +409,22 @@ function moChiTiet(id) {
 
     elBody.innerHTML = `
         ${x.anh ? `<img class="ct-anh" src="${x.anh}" alt="${x.ten}">` : ''}
-        <p class="meta">${[LOAI[x.loai].ten, x.nhanh, x.hang, x.tinhTrang].filter(Boolean).join(' · ')}</p>
+        <p class="meta">${[LOAI[x.loai].ten, x.nhanh, x.hang].filter(Boolean).join(' · ')}</p>
         <p>${x.moTa}</p>
         ${muc('Ưu điểm', x.uu, 'plus')}
         ${muc('Nhược điểm', x.nhuoc, 'minus')}
         ${x.phuHop ? `<hr><h3>Phù hợp với</h3><p>${x.phuHop}</p>` : ''}
+        ${x.mau.length ? `<hr><h3>Màu sắc</h3><p class="mau">${x.mau.map(veMau).join('')}</p>` : ''}
         <hr>
-        <p><span class="price">${formatGia(x.gia)}</span> <small>Giá tham khảo</small></p>
-        <a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>
+        <div class="ct-gia">
+            <p class="price-row"><small>Giá tham khảo</small><span class="price">${formatGia(x.gia)}</span></p>
+            ${nutNoiBan(x)}
+        </div>
     `;
     moHopThoai(x.ten, true);
 }
 
-elDanhSach.addEventListener('click', e => {
+document.addEventListener('click', e => {
     const nut = e.target.closest('[data-chi-tiet]');
     if (nut) moChiTiet(nut.dataset.chiTiet);
 });
@@ -578,11 +599,11 @@ function moSoSanh(idsCu) {
         ['Dòng đàn',      x => x.nhanh],
         ['Thương hiệu',   x => x.hang],
         ['Giá tham khảo', x => `<span class="price">${formatGia(x.gia)}</span>`],
-        ['Tình trạng',    x => x.tinhTrang],
+        ['Màu sắc',       x => x.mau.length ? `<span class="mau">${x.mau.map(veMau).join('')}</span>` : '—'],
         ['Ưu điểm',       x => listHtml(x.uu)],
         ['Nhược điểm',    x => listHtml(x.nhuoc)],
         ['Phù hợp với',   x => x.phuHop || '—'],
-        ['',              x => `<a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>`]
+        ['',              x => nutNoiBan(x)]
     ];
 
     elBody.innerHTML = `
@@ -598,7 +619,7 @@ function moSoSanh(idsCu) {
 
 /* =====================================================
    7. BỘ LỌC GỢI Ý (hộp thoại mở từ ô nổi)
-   Thứ tự lọc: Loại -> Dòng đàn -> Thương hiệu -> Tình trạng -> Khoảng giá
+   Thứ tự lọc: Loại -> Dòng đàn -> Thương hiệu -> Khoảng giá
    ===================================================== */
 
 /* Gom các phần tử của hộp thoại gợi ý vào một chỗ cho dễ gọi: gy.loai, gy.nhanh... */
@@ -610,7 +631,6 @@ const gy = {
     hang:      document.querySelector('#gy-hang'),
     tu:        document.querySelector('#gy-tu'),
     den:       document.querySelector('#gy-den'),
-    tinhTrang: document.querySelector('#gy-tinh-trang'),
     ketQua:    document.querySelector('#gy-ket-qua')
 };
 
@@ -655,7 +675,6 @@ function timGoiY(e) {
     const loai  = gy.loai.value;
     const nhanh = gy.nhanh.value;
     const hang  = gy.hang.value;
-    const tt    = gy.tinhTrang.value;
     const tu    = Number(gy.tu.value) || 0;               // trống = 0
     const den   = Number(gy.den.value) || Infinity;       // trống = không giới hạn
     const coKhoang = tu > 0 || den !== Infinity;
@@ -669,7 +688,6 @@ function timGoiY(e) {
         (!loai  || x.loai === loai) &&
         (!nhanh || x.nhanh === nhanh) &&
         (!hang  || x.hang === hang) &&
-        (!tt    || x.tinhTrang === tt) &&
         (!kiemNganSach || (x.gia >= tu && x.gia <= den));
 
     const ds = nhacCu.filter(x => khop(x, true)).sort((a, b) => b.gia - a.gia);
@@ -679,7 +697,7 @@ function timGoiY(e) {
         gy.ketQua.innerHTML = `<p class="gy-note">Chưa có sản phẩm nào khớp các điều kiện này.${
             vuot
                 ? ` Sản phẩm gần nhất nhưng nằm ngoài khoảng giá: <b>${vuot.ten}</b> (${formatGia(vuot.gia)}).`
-                : ' Dòng đàn hoặc tình trạng này đang được cập nhật thêm. Bạn thử bỏ bớt một điều kiện nhé.'
+                : ' Dòng đàn này đang được cập nhật thêm. Bạn thử bỏ bớt một điều kiện nhé.'
         }</p>`;
         return;
     }
@@ -703,7 +721,7 @@ function timGoiY(e) {
                 </div>
                 <div class="gy-actions">
                     ${veTim(x)}
-                    <a class="btn" href="${x.link}" target="_blank" rel="sponsored noopener noreferrer">${CHU_NUT_MUA}</a>
+                    <button type="button" class="btn" data-chi-tiet="${x.id}">Xem chi tiết</button>
                     <label class="cmp"><input type="checkbox" data-gy-id="${x.id}" ${state.chon.has(x.id) ? 'checked' : ''}> So sánh</label>
                 </div>
             </article>
