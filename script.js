@@ -34,7 +34,7 @@
 const LINK_BANG = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_r-aGpHh4NW6VEBswFADo5kerRtDeq2Ijp4Lg3H7aXM4gc9FVFxz6MSQPSz44RQLs_NB8JUupYfPB/pub?gid=643293734&single=true&output=csv';
 
 /* Ngày hiện ở dòng "Giá và thông tin cập nhật lần cuối". Định dạng NĂM-THÁNG-NGÀY */
-const NGAY_CAP_NHAT = '2026-12-18';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
+const NGAY_CAP_NHAT = '2026-12-15';   // chỉ sửa ngày này khi bạn thực sự kiểm tra lại giá
 
 /* Chữ trên nút dẫn sang sàn bán */
 const CHU_NUT_MUA = 'Xem nơi bán';      // dùng ở Xem chi tiết và bảng so sánh
@@ -46,11 +46,23 @@ const MAU_SAC = {
     'xam': '#8d8d8d', 'bac': '#c0c0c0', 'vang dong': '#b08d57', 'kem': '#f3e9d2', 'go': '#b9854f'
 };
 
-/* Một màu thành chấm tròn + tên. Ô trong Sheets có thể ghi "Tên:#mã" để tự chọn màu */
+/* Một màu thành chấm tròn + tên. Dùng "+" để nối nhiều màu trên một cây đàn (chấm chia đều các màu).
+   Ô trong Sheets có thể ghi "Tên:#mã" hoặc "Tên:#mã1+#mã2" để tự chọn màu */
 function veMau(m) {
     const [ten, ma] = m.split(':').map(t => t.trim());
-    const hex = /^#[0-9a-f]{3,6}$/i.test(ma || '') ? ma : MAU_SAC[boDau(ten)];
-    return `<span class="mau-item">${hex ? `<i class="mau-cham" style="background:${hex}"></i>` : ''}${ten}</span>`;
+    const mau = (ma || ten).split('+').map(t => t.trim())
+        .map(t => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t) ? t : MAU_SAC[boDau(t)]);
+    if (!(mau.length && mau.every(Boolean))) return `<span class="mau-item">${ten}</span>`;   // màu lạ: chip thường
+
+    // Độ sáng trung bình của các màu: tối thì chữ trắng, sáng thì chữ đen
+    const sang = mau.map(c => {
+        const h = c.slice(1), f = h.length === 3 ? h.replace(/./g, '$&$&') : h;
+        const [r, g, b] = [0, 2, 4].map(i => parseInt(f.substr(i, 2), 16));
+        return (r * 299 + g * 587 + b * 114) / 1000;
+    }).reduce((a, b) => a + b) / mau.length;
+
+    const nen = mau.length === 1 ? mau[0] : `linear-gradient(90deg, ${mau.join(', ')})`;
+    return `<span class="mau-item mau-to" style="background:${nen};color:${sang < 150 ? '#fff' : '#222'}">${ten}</span>`;
 }
 
 /* Nút "Xem nơi bán": chỉ có khi sản phẩm đã có link thật */
@@ -346,6 +358,7 @@ function taoDanhSach(bang) {
             moTa: r.moTa || '', uu: tach(r.uu), nhuoc: tach(r.nhuoc),
             anh: r.anh || '',
             phuHop: r.phuHop || '',
+            capNhat: r.capNhat || '',
             link: /^https?:\/\//i.test(r.link) ? r.link : '#'
         });
     });
@@ -914,8 +927,11 @@ btnLen.addEventListener('click', () => {
 
 /* Hiện ngày cập nhật */
 const elNgay = document.querySelector('#ngay-cap-nhat');
-elNgay.dateTime = NGAY_CAP_NHAT;
-elNgay.textContent = new Date(NGAY_CAP_NHAT).toLocaleDateString('vi-VN', { timeZone: 'UTC' });
+function hienNgay(s) {
+    elNgay.dateTime = s;
+    elNgay.textContent = new Date(s).toLocaleDateString('vi-VN', { timeZone: 'UTC' });
+}
+hienNgay(NGAY_CAP_NHAT);   // ngày dự phòng, dùng khi Sheets chưa có cột capNhat
 
 /* Dựng giao diện lần đầu */
 khoiTaoGoiY();
@@ -933,6 +949,8 @@ async function taiDuLieu() {
         nhacCu = taoDanhSach(docCSV(await res.text()));
         if (nhacCu.length === 0) throw new Error('Bảng không có sản phẩm hợp lệ');
         trangThaiTai = 'xong';
+        const ngay = nhacCu.map(x => x.capNhat).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)).sort().pop();
+        if (ngay) hienNgay(ngay);
     } catch (loi) {
         console.error('Không tải được dữ liệu:', loi);
         trangThaiTai = 'loi';
