@@ -1,54 +1,99 @@
 # 🎶 Nhạc Cụ Của Tôi
 
-Web tra cứu và so sánh nhạc cụ cho người mới bắt đầu tại Việt Nam: piano, keyboard, violin, guitar, bass và trống.
+Trang web tĩnh giúp người mới ở Việt Nam **tra cứu và so sánh nhạc cụ**: giới thiệu, đặc điểm, ưu nhược điểm, so sánh và cẩm nang chọn đàn. Link mua hàng (affiliate) chỉ là phần phụ, để người xem mua cho tiện.
 
-**Xem web:** [https://nhac-cu-cua-toi.<tên>.workers.dev](https://nhac-cu-cua-toi.huuphucday.workers.dev/)
+- Trang web: https://nhac-cu-cua-toi.huuphucday.workers.dev
+- Phiên bản hiện tại: xem [UPDATE.md](UPDATE.md)
 
-> ⚠️ Dự án đang hoàn thiện. Giá và thông tin sản phẩm hiện là **dữ liệu mẫu**, chưa được đối chiếu với sàn bán. Link mua hàng chưa được gắn.
+---
 
-## Tính năng
+## 1. Tính năng
 
-- Tìm theo tên, loại, thương hiệu hoặc nhánh (gõ không dấu cũng được)
-- Lọc theo loại nhạc cụ, sắp xếp theo giá hoặc tên
-- So sánh tối đa 3 sản phẩm
-- Gợi ý nhanh theo loại, nhánh, thương hiệu, tình trạng và khoảng giá
-- Hướng dẫn "Cách chọn mua" cho từng loại
-- Giao diện dùng được trên điện thoại và máy tính
+- Tra cứu theo loại (Piano, Keyboard, Violin, Guitar, Bass, Drum), tìm kiếm trên header, sắp xếp (giá, tên, thương hiệu, dòng đàn).
+- Thẻ sản phẩm gọn, bấm **Xem chi tiết** để xem ảnh, ưu và nhược điểm, phù hợp với ai, màu sắc, giá tham khảo và nút **Xem nơi bán**.
+- **So sánh** tối đa 3 nhạc cụ, có **lịch sử so sánh** (mở lại được).
+- **Yêu thích** (thả tim), lưu trên trình duyệt của người xem.
+- Nút nổi **"Bạn đang tìm nhạc cụ như thế nào?"**: lọc theo loại, dòng đàn, thương hiệu, khoảng giá.
+- **Cẩm nang chọn đàn** đổi theo loại đang chọn.
+- Phân trang 15 thẻ mỗi trang. Giao diện co giãn theo cửa sổ, dùng tốt trên điện thoại.
 
-## Công nghệ
+## 2. Cấu trúc thư mục
 
-HTML, CSS và JavaScript thuần. Không framework, không backend, không cần build.
+```
+index.html   khung trang (header, các phần, hộp thoại, footer)
+styles.css   giao diện, màu sắc, bố cục
+script.js    chức năng: tải dữ liệu, lọc, so sánh, yêu thích...
+favicon.png, favicon-512.png, apple-touch-icon.png   logo trên tab
+hinh_piano/ ...   thư mục ảnh sản phẩm (nếu dùng ảnh trong repo)
+README.md    file này
+UPDATE.md    nhật ký các phiên bản
+```
 
-## Cấu trúc
+Mục lục nằm ở đầu `styles.css` và `script.js`. Dùng Ctrl+F theo số mục (ví dụ `[6]` hoặc `6.`) để tìm nhanh.
 
-| File | Nội dung |
+## 3. Dữ liệu sản phẩm (Google Sheets)
+
+Sản phẩm **không nằm trong code**. Chúng nằm ở Google Sheets (tab `san-pham`), đã "Công bố lên web" dạng CSV. `script.js` đọc bảng này qua hằng số `LINK_BANG` mỗi khi mở trang. Muốn thêm hay sửa sản phẩm thì sửa trên Sheets, **không cần commit**.
+
+Dòng đầu của bảng là tên cột, không được đổi:
+
+| Cột | Ý nghĩa | Ghi chú |
+|---|---|---|
+| `id` | Mã sản phẩm | Không trùng nhau |
+| `ten` | Tên sản phẩm | |
+| `loai` | Loại | `piano`, `keyboard`, `violin`, `guitar`, `bass`, `trong` |
+| `nhanh` | Dòng đàn | Phải trùng tên trong `NHANH` ở `script.js` |
+| `hang` | Thương hiệu | Phải trùng tên trong `HANG` ở `script.js` |
+| `gia` | Giá tham khảo (giá sàn) | Số tiền, ví dụ `12900000` |
+| `moTa` | Mô tả ngắn | Hiện trên thẻ |
+| `uu` | Ưu điểm | Nhiều ý ngăn bằng dấu `;` |
+| `nhuoc` | Nhược điểm | Nhiều ý ngăn bằng dấu `;` |
+| `anh` | Ảnh | Link `https://...` hoặc đường dẫn trong repo (`hinh_piano/yamaha-p45.jpg`). Để trống thì dùng biểu tượng |
+| `link` | Link affiliate | Chưa có thì ghi `#` (nút "Xem nơi bán" sẽ tự ẩn) |
+| `phuHop` | Phù hợp với ai | Để trống thì không hiện |
+| `mau` | Màu sắc | Xem mục 4 |
+| `capNhat` (tùy chọn) | Ngày cập nhật sản phẩm | Dạng `2026-12-18`, ô định dạng "Văn bản thuần túy". Chỉ có tác dụng khi `script.js` đã có phần ngày tự động |
+
+Dòng thiếu `id`, `ten`, `loai`, `gia` hoặc trùng `id` sẽ bị bỏ qua và báo trong Console (F12). Sau khi sửa Sheets, Google cần vài phút để cập nhật bản công bố.
+
+## 4. Cách ghi màu
+
+- Các màu thường gặp ghi bằng tên tiếng Việt, ngăn bằng `;`: `Đen; Trắng; Đỏ`. Bảng có sẵn: Đen, Trắng, Đỏ, Xanh dương, Xanh lá, Vàng, Cam, Hồng, Tím, Nâu, Xám, Bạc, Vàng đồng, Kem, Gỗ.
+- Một cây đàn có 2 màu thì nối bằng `+`: `Đỏ + Đen` (hiện chip chuyển màu mượt).
+- Màu lạ thì ghi kèm mã màu: `Xanh ngọc:#1abc9c` hoặc `Đỏ đen:#d62828+#222222`.
+- Màu không có trong bảng và không kèm mã thì chip hiện chữ thường, không tô màu.
+- Muốn thêm tên màu mới vào bảng: thêm một dòng vào `MAU_SAC` trong `script.js` (tên viết thường, không dấu).
+
+## 5. Chỉnh sửa và đăng
+
+1. Sửa code trong OneCompiler (hoặc trực tiếp trên máy), thử bằng nút Run.
+2. Chép 3 file `index.html`, `styles.css`, `script.js` sang GitHub, **commit cả 3 cùng lúc**.
+3. Cloudflare tự triển khai sau 1 đến 2 phút. Nếu mở web vẫn thấy bản cũ thì bấm Ctrl+F5.
+4. Ghi lại thay đổi vào `UPDATE.md`.
+
+Các chỗ hay chỉnh:
+
+| Muốn đổi | Sửa ở đâu |
 |---|---|
-| `index.html` | Khung trang |
-| `styles.css` | Giao diện, màu sắc (đổi ở `:root`) |
-| `script.js` | Dữ liệu sản phẩm và chức năng |
+| Màu cả web | `styles.css`, mục [1], khối `:root` |
+| Chữ nút mua ("Xem nơi bán") | `script.js`, mục 1, `CHU_NUT_MUA` |
+| Ngày "cập nhật lần cuối" | `script.js`, mục 1, `NGAY_CAP_NHAT` (chỉ sửa khi đã kiểm tra lại giá) |
+| Số thẻ mỗi trang, số sản phẩm so sánh tối đa | `script.js`, mục 3, `SO_THE_MOI_TRANG`, `TOI_DA_SO_SANH` |
+| Thêm loại nhạc cụ, dòng đàn, thương hiệu | `script.js`, mục 1: `LOAI`, `NHANH`, `HANG` |
+| Nội dung Cẩm nang | `script.js`, mục 2, `HUONG_DAN` |
+| Cột trong bảng so sánh | `script.js`, mục 6, mảng `dong` trong `moSoSanh` |
+| Chữ ở footer, tiêu đề trang | `index.html` |
 
-## Chạy trên máy
+## 6. Lưu ý
 
-Tải repo về, đặt 3 file cùng một thư mục rồi mở `index.html` bằng trình duyệt.
+- **Dữ liệu giá và thông số là dữ liệu mẫu**, cần đối chiếu lại với Shopee và trang hãng trước khi đăng chính thức. Khi kiểm tra lại giá thì cập nhật ngày.
+- Link affiliate dùng `rel="sponsored noopener noreferrer"` và mở ở tab mới. Footer có ghi rõ trang có link affiliate.
+- Không đặt API key hay mật khẩu trong code, vì web chạy hoàn toàn ở phía người xem.
+- Dữ liệu yêu thích và lịch sử so sánh chỉ lưu trên trình duyệt của từng người xem (`localStorage`).
+- Không dùng GitHub Pages để chạy trang này vì điều khoản của GitHub Pages không cho phép trang thương mại. Trang đang chạy trên Cloudflare, còn GitHub chỉ lưu code.
 
-## Thêm sản phẩm
+## 7. Việc còn lại
 
-Trong `script.js`, copy một khối `{ ... }` trong mảng `nhacCu` rồi sửa nội dung:
-
-- `id`: không trùng với sản phẩm khác
-- `loai`: trùng một khóa trong `LOAI`
-- `nhanh`, `hang`: trùng đúng tên trong `NHANH`, `HANG`
-- `tinhTrang`: `'Mới'` hoặc `'Đã qua sử dụng'`
-- `gia`: số nguyên, không dấu chấm
-- `anh`: link ảnh, để `''` thì dùng icon
-- `link`: link affiliate
-
-Sau khi kiểm tra lại giá, nhớ cập nhật `NGAY_CAP_NHAT`.
-
-## Triển khai
-
-Web chạy trên Cloudflare, tự cập nhật khi commit lên GitHub.
-
-## Affiliate
-
-Trang dùng link affiliate: khi bạn mua qua link, mình có thể nhận một khoản hoa hồng nhỏ, giá bạn trả không đổi.
+- Chờ Accesstrade duyệt (chiến dịch Shopee Việt Nam), sau đó dán link affiliate vào cột `link`.
+- Kiểm tra lại giá, thông số và thay dữ liệu mẫu bằng dữ liệu thật.
+- Bổ sung ảnh sản phẩm và các loại nhạc cụ mới (kèn, sáo...).
