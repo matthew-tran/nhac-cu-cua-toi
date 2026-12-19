@@ -14,6 +14,7 @@
    [10] Thanh so sánh dưới đáy + nút lên đầu trang
    [11] Footer
    [12] Màn hình từ 768px trở lên (máy tính / tablet)
+   [13] Có gì mới, Cập nhật, mác Mới/Cập nhật, chấm đỏ
    ===================================================================== */
 
 
@@ -1105,4 +1106,291 @@ footer p {
     .brand-text {
         display: none;
     }
+}
+
+
+/* ===== [13] CÓ GÌ MỚI, CẬP NHẬT, MÁC MỚI/CẬP NHẬT, CHẤM ĐỎ ===== */
+
+/* --- Mác (sticker) dán ở góc thẻ: "Mới" màu hồng tím, "Cập nhật" màu tím đậm --- */
+.sticker {
+    position: absolute;
+    z-index: 2;
+    padding: 0.2rem 0.75rem 0.2rem 1.05rem;
+    font-size: 0.78rem;
+    font-weight: bold;
+    line-height: 1.3;
+    color: white;
+    border-radius: 0 6px 6px 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55rem 50%);   /* đuôi cá ở đầu trái */
+    pointer-events: none;
+}
+
+.sticker-moi {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+}
+
+.sticker-cn {
+    background: linear-gradient(135deg, var(--violet), var(--navy));
+}
+
+.card-top {                      /* khung ảnh + mác */
+    position: relative;
+}
+
+.card-top .sticker {             /* nằm mép phải, ngay dưới ảnh, hơi nhô ra ngoài */
+    right: -0.6rem;
+    bottom: -0.85rem;
+}
+
+.gy-item {
+    position: relative;
+}
+
+.gy-item .sticker {              /* trong danh sách: mép phải, phía trên */
+    top: -0.6rem;
+    right: -0.4rem;
+}
+
+/* Dòng mô tả trong danh sách gợi ý / Có gì mới: tối đa 2 dòng */
+.gy-body p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* --- Chấm đỏ --- */
+.cham-do {
+    position: absolute;
+    top: 0.2rem;
+    right: -0.85rem;
+    width: 0.62rem;
+    height: 0.62rem;
+    background: #ff3b3b;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--navy);
+}
+
+.cham-do[hidden] {
+    display: none;
+}
+
+.menu-toggle {
+    position: relative;
+}
+
+.menu-toggle .cham-do {
+    top: -4px;
+    right: -4px;
+}
+
+/* --- 2 nút trong menu: giống chữ menu nhưng là <button> --- */
+.site-header nav .nav-btn {
+    position: relative;
+    align-self: flex-start;      /* menu dọc trên điện thoại: nút không kéo dài hết hàng */
+    padding: 10px 0;
+    font: inherit;
+    color: white;
+    text-align: left;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.site-header nav .nav-btn:hover {
+    color: var(--cyan);
+    text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+    .site-header nav .nav-btn {
+        align-self: center;
+        padding: 4px 0;
+    }
+}
+
+/* Màn hình vừa (768 đến 999px): chỉ hiện biểu tượng cho đỡ chật header */
+@media (min-width: 768px) and (max-width: 999px) {
+    .nav-txt {
+        display: none;
+    }
+}
+
+/* --- Hộp "Có gì mới" --- */
+#moi-dialog {
+    width: min(680px, 94vw);
+}
+
+.moi-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.9rem;
+}
+
+.moi-tools .gy-note {
+    flex: 1 1 12rem;
+    margin: 0;
+}
+
+.moi-tools .btn-outline:disabled {
+    color: var(--text-muted);
+    border-color: var(--border);
+    cursor: default;
+}
+
+.moi-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 3.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, var(--cyan), #e7ddff);
+    border-radius: 10px;
+}
+
+.moi-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.moi-item.da-doc {               /* đã đọc: chuyển sang nền xám cho chìm xuống */
+    background: #e9edf2;
+    border-color: #d5dbe5;
+    border-left-color: #bcc4d2;
+}
+
+.moi-item.da-doc h3 {
+    color: var(--text-muted);
+}
+
+/* --- Hộp "Cập nhật": danh sách phiên bản bên trái, chi tiết bên phải --- */
+#cn-dialog {
+    width: min(820px, 94vw);
+}
+
+.cn-wrap {
+    display: flex;
+    gap: 1.25rem;
+    padding: 16px 20px 24px;
+}
+
+.cn-list {
+    display: flex;
+    flex: 0 0 14rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-self: flex-start;
+}
+
+.cn-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+.cn-item {
+    position: relative;
+    padding: 0.6rem 0.8rem;
+    font: inherit;
+    color: var(--text);
+    text-align: left;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.cn-item small {
+    display: block;
+    color: var(--text-muted);
+}
+
+.cn-item.active {
+    background: var(--bg);
+    border-color: var(--violet);
+    box-shadow: inset 3px 0 0 var(--violet);
+}
+
+.cn-item .sticker {
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
+.cn-detail {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.cn-detail h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.cn-detail h4 {
+    margin: 1rem 0 0.25rem;
+    color: var(--violet);
+}
+
+.cn-detail p {
+    margin: 0.25rem 0;
+}
+
+.cn-detail ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1.2rem;
+}
+
+.cn-detail li {
+    margin-bottom: 0.25rem;
+}
+
+.cn-detail code {
+    padding: 0 0.3rem;
+    font-size: 0.9em;
+    background: var(--bg);
+    border-radius: 4px;
+}
+
+.cn-ngay {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+@media (max-width: 599px) {
+    .cn-wrap {
+        flex-direction: column;
+    }
+
+    .cn-list {
+        flex-basis: auto;
+        align-self: stretch;
+    }
+
+    .cn-items {
+        flex-direction: row;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-top: 0.2rem;
+    }
+
+    .cn-item {
+        flex: 0 0 auto;
+        min-width: 8.5rem;
+    }
+}
+
+/* --- Số phiên bản ở chân trang --- */
+#foot-ver {
+    opacity: 0.8;
 }
