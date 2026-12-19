@@ -748,7 +748,7 @@ function timGoiY(e) {
         : Object.keys(LOAI).map(k => ds.find(x => x.loai === k)).filter(Boolean);
 
     gy.ketQua.innerHTML = goiY.map(x => {
-        const ly = [x.hang, x.nhanh, x.moTa].filter(Boolean);
+        const ly = [x.hang, x.nhanh].filter(Boolean);
         if (coKhoang) ly.push('Nằm trong khoảng giá bạn chọn');
         return `
             <article class="gy-item" data-nhan-id="${x.id}">
@@ -1063,7 +1063,7 @@ function veCoGiMoi() {
                 <div class="moi-thumb">${thumb}</div>
                 <div class="gy-body">
                     <h3>${x.ten}</h3>
-                    <p>${[LOAI[x.loai].ten, x.hang, x.moTa].filter(Boolean).join(' · ')}</p>
+                    <p>${[LOAI[x.loai].ten, x.hang, x.nhanh].filter(Boolean).join(' · ')}</p>
                 </div>
                 <div class="gy-actions">
                     ${veTim(x)}
