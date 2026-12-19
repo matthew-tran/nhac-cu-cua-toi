@@ -10,7 +10,8 @@
    6. SO SÁNH (thanh dưới đáy, bảng so sánh, lịch sử)
    7. BỘ LỌC GỢI Ý (hộp thoại mở từ ô nổi)
    8. SỰ KIỆN (bấm, gõ, chọn...)
-   9. KHỞI ĐỘNG (chạy khi mở trang, tải sản phẩm từ Google Sheets)
+   9. CÓ GÌ MỚI + CẬP NHẬT (mác Mới/Cập nhật, chấm đỏ, nhật ký từ UPDATE.md)
+   10. KHỞI ĐỘNG (chạy khi mở trang, tải sản phẩm từ Google Sheets)
    ===================================================================== */
 
 
@@ -18,7 +19,7 @@
    1. DỮ LIỆU: sản phẩm nằm trong Google Sheets, KHÔNG viết trong file này
    Muốn thêm/sửa sản phẩm: sửa trên bảng tính, web tự đọc khi mở trang.
    Tên các cột (dòng đầu của bảng, không đổi):
-   id, ten, loai, nhanh, hang, gia, moTa, uu, nhuoc, anh, link, phuHop, mau
+   capNhat, id, ten, loai, nhanh, hang, gia, moTa, uu, nhuoc, anh, link, phuHop, mau
    - id: không trùng nhau
    - loai: một trong các khóa của LOAI bên dưới (piano, keyboard...)
    - nhanh, hang: ghi trùng tên trong NHANH, HANG bên dưới
@@ -28,6 +29,8 @@
    - link: link affiliate, chưa có thì ghi #
    - phuHop: nhạc cụ này phù hợp với ai (để trống thì không hiện)
    - mau: các màu, ngăn bằng dấu ;  (ví dụ: Đen;Trắng;Xanh ngọc:#1abc9c)
+   - capNhat: ngày thêm/sửa dòng này, dạng 2026-12-19 (ô để Văn bản thuần túy).
+     Web dùng cột này để gắn mác "Mới"/"Cập nhật" và hiện ngày cập nhật. Sửa thông tin sản phẩm nào thì nhớ đổi ngày ở dòng đó
    ===================================================== */
 
 /* Link CSV của bảng sản phẩm (Google Sheets đã "Công bố lên web") */
@@ -237,6 +240,10 @@ function docLuu(ten) {
 function ghiLuu(ten, giaTri) {
     try { localStorage.setItem(ten, JSON.stringify(giaTri)); } catch { /* không lưu được thì thôi */ }
 }
+/* Trình duyệt đã từng lưu khóa này chưa (để biết người xem có phải lần đầu không) */
+function coLuu(ten) {
+    try { return localStorage.getItem(ten) !== null; } catch { return false; }
+}
 
 /* =====================================================
    3. TRẠNG THÁI CỦA TRANG
@@ -250,7 +257,13 @@ const state = {
     trang: 1,              // trang đang xem
     chiYeuThich: false,    // đang bật nút "Yêu thích" hay không
     yeuThich: new Set(docLuu('yeuThich')),   // id các sản phẩm đã thả tim
-    lichSu: docLuu('lichSuSoSanh')           // mỗi phần tử là mảng id của một lần so sánh, mới nhất đứng đầu
+    lichSu: docLuu('lichSuSoSanh'),          // mỗi phần tử là mảng id của một lần so sánh, mới nhất đứng đầu
+    daDoc: new Map(),      // id -> ngày capNhat mà người xem đã thấy (xem mục 9)
+    lanDau: false,         // true = người xem vào lần đầu (chưa có dữ liệu "đã đọc" trong trình duyệt)
+    phienBan: [],          // các phiên bản đọc từ UPDATE.md
+    nhatKy: 'dang-tai',    // 'dang-tai' | 'xong' | 'loi'
+    pbChon: '',            // phiên bản đang xem trong hộp Cập nhật
+    daDocPB: new Set()     // các phiên bản đã đọc
 };
 const TOI_DA_SO_SANH = 3;   // số sản phẩm tối đa được so sánh cùng lúc
 const SO_THE_MOI_TRANG = 15;
@@ -358,7 +371,7 @@ function taoDanhSach(bang) {
             moTa: r.moTa || '', uu: tach(r.uu), nhuoc: tach(r.nhuoc),
             anh: r.anh || '',
             phuHop: r.phuHop || '',
-            capNhat: r.capNhat || '',
+            capNhat: /^\d{4}-\d{2}-\d{2}$/.test(r.capNhat) ? r.capNhat : '',
             link: /^https?:\/\//i.test(r.link) ? r.link : '#'
         });
     });
@@ -390,8 +403,11 @@ function veCard(x) {
     const checked = state.chon.has(x.id) ? 'checked' : '';
 
     return `
-        <article class="card">
-            <div class="card-media">${media}<span class="badge">${LOAI[x.loai].ten}</span>${veTim(x)}</div>
+        <article class="card" data-nhan-id="${x.id}">
+            <div class="card-top">
+                <div class="card-media">${media}<span class="badge">${LOAI[x.loai].ten}</span>${veTim(x)}</div>
+                ${stickerNhan(x)}
+            </div>
             <h3>${x.ten}</h3>
             <p class="meta">${x.nhanh}</p>
             <p class="desc">${x.moTa}</p>
@@ -439,7 +455,9 @@ function moChiTiet(id) {
 
 document.addEventListener('click', e => {
     const nut = e.target.closest('[data-chi-tiet]');
-    if (nut) moChiTiet(nut.dataset.chiTiet);
+    if (!nut) return;
+    moChiTiet(nut.dataset.chiTiet);
+    danhDauDaDoc([nut.dataset.chiTiet]);      // xem chi tiết rồi thì mất mác Mới/Cập nhật
 });
 
 /* Vẽ hàng chip: Tất cả + từng loại, chip đang chọn có class "active" */
@@ -546,6 +564,14 @@ function capNhatThanhSoSanh() {
     gy.ketQua.querySelectorAll('input[data-gy-id]').forEach(cb => {
         cb.checked = state.chon.has(cb.dataset.gyId);
     });
+
+    // Hộp "Có gì mới": đồng bộ ô tick và dòng nhắc (hộp thoại che thanh so sánh nên cần nhắc)
+    elMoiDs.querySelectorAll('input[data-moi-id]').forEach(cb => {
+        cb.checked = state.chon.has(cb.dataset.moiId);
+    });
+    document.querySelector('#moi-chon').textContent = n
+        ? `Đã chọn ${n}/${TOI_DA_SO_SANH} sản phẩm. Đóng hộp thoại này để bấm So sánh.`
+        : '';
 }
 
 /* Mảng chữ -> danh sách gạch đầu dòng HTML */
@@ -678,7 +704,7 @@ function khoiTaoGoiY() {
 }
 
 /* Bấm "Gợi ý cho mình": lọc theo các ô đã chọn rồi hiện kết quả.
-   Quy tắc: không chọn gì mỗi loại 1 sản phẩm; có chọn loại thì tối đa 3 sản phẩm giá cao nhất trong khoảng giá */
+   Quy tắc: không chọn loại thì mỗi loại 1 sản phẩm; có chọn loại thì hiện tất cả sản phẩm khớp, xếp theo tên A-Z */
 function timGoiY(e) {
     e.preventDefault();
     if (trangThaiTai !== 'xong') {
@@ -703,7 +729,7 @@ function timGoiY(e) {
         (!hang  || x.hang === hang) &&
         (!kiemNganSach || (x.gia >= tu && x.gia <= den));
 
-    const ds = nhacCu.filter(x => khop(x, true)).sort((a, b) => b.gia - a.gia);
+    const ds = nhacCu.filter(x => khop(x, true)).sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
 
     if (ds.length === 0) {
         const vuot = nhacCu.filter(x => khop(x, false)).sort((a, b) => a.gia - b.gia)[0];
@@ -715,22 +741,22 @@ function timGoiY(e) {
         return;
     }
 
-    // Có chọn loại: lấy tối đa 3 sản phẩm (đã xếp giá cao xuống thấp).
-    // Chưa chọn loại: mỗi loại lấy 1 sản phẩm.
+    // Có chọn loại: hiện tất cả sản phẩm khớp (đã xếp tên A-Z).
+    // Chưa chọn loại: mỗi loại lấy 1 sản phẩm (sản phẩm đứng đầu theo tên A-Z).
     const goiY = loai
-        ? ds.slice(0, 3)
+        ? ds
         : Object.keys(LOAI).map(k => ds.find(x => x.loai === k)).filter(Boolean);
 
     gy.ketQua.innerHTML = goiY.map(x => {
-        const ly = [`${x.hang} · ${x.nhanh}`];
+        const ly = [x.hang, x.nhanh, x.moTa].filter(Boolean);
         if (coKhoang) ly.push('Nằm trong khoảng giá bạn chọn');
-        if (x.uu.length) ly.push('Ưu điểm: ' + x.uu[0]);
         return `
-            <article class="gy-item">
+            <article class="gy-item" data-nhan-id="${x.id}">
+                ${stickerNhan(x)}
                 <div class="gy-icon" aria-hidden="true">${LOAI[x.loai].icon}</div>
                 <div class="gy-body">
                     <h3>${x.ten} <span class="gy-gia">${formatGia(x.gia)}</span></h3>
-                    <p>${ly.join('. ')}</p>
+                    <p>${ly.join(' · ')}</p>
                 </div>
                 <div class="gy-actions">
                     ${veTim(x)}
@@ -858,7 +884,7 @@ btnMenu.addEventListener('click', () => {
     btnMenu.setAttribute('aria-expanded', mo);
 });
 elNav.addEventListener('click', e => {
-    if (e.target.closest('a')) {
+    if (e.target.closest('a, .nav-btn')) {
         elNav.classList.remove('open');
         btnMenu.setAttribute('aria-expanded', 'false');
     }
@@ -922,7 +948,279 @@ btnLen.addEventListener('click', () => {
 });
 
 /* =====================================================
-   9. KHỞI ĐỘNG (chạy khi mở trang, tải sản phẩm từ Google Sheets)
+   9. CÓ GÌ MỚI + CẬP NHẬT
+   - Mác "Mới" / "Cập nhật" trên thẻ sản phẩm: mỗi trình duyệt nhớ (localStorage, khóa "daDoc") mỗi sản phẩm
+     đã thấy ở ngày capNhat nào. Chưa từng thấy = "Mới". capNhat mới hơn lần đã thấy = "Cập nhật".
+     Mác mất khi bấm "Xem chi tiết" sản phẩm đó hoặc bấm "Đánh dấu tất cả đã đọc".
+   - Người xem vào lần đầu: lưu lại trạng thái hiện tại, không có mác, không chấm đỏ, hộp "Có gì mới" để trống.
+   - Chấm đỏ chỉ nằm trên 2 nút "Có gì mới" và "Cập nhật" (và nút ☰ trên điện thoại).
+   - Hộp "Cập nhật": đọc file UPDATE.md, hiện phần "Cho người xem" của từng phiên bản.
+   ===================================================== */
+const moi = {
+    dialog: document.querySelector('#moi-dialog'),
+    ds:     document.querySelector('#moi-ds'),
+    nutDoc: document.querySelector('#moi-doc-het')
+};
+const elMoiDs = moi.ds;
+const cn = {
+    dialog:  document.querySelector('#cn-dialog'),
+    ds:      document.querySelector('#cn-ds'),
+    chiTiet: document.querySelector('#cn-chi-tiet'),
+    nutDoc:  document.querySelector('#cn-doc-het')
+};
+
+/* 2026-12-19 -> "19/12/2026" */
+function ngayVi(s) {
+    return new Date(s).toLocaleDateString('vi-VN', { timeZone: 'UTC' });
+}
+
+/* Sản phẩm này đang có mác gì với người xem: 'Mới', 'Cập nhật' hoặc '' (đã đọc) */
+function nhan(x) {
+    if (trangThaiTai !== 'xong') return '';
+    if (!state.daDoc.has(x.id)) return 'Mới';
+    return x.capNhat > state.daDoc.get(x.id) ? 'Cập nhật' : '';
+}
+
+/* HTML mác dán ở góc thẻ (rỗng nếu đã đọc) */
+function stickerNhan(x) {
+    const n = nhan(x);
+    return n ? `<span class="sticker ${n === 'Mới' ? 'sticker-moi' : 'sticker-cn'}">${n}</span>` : '';
+}
+
+/* Đọc / ghi danh sách "id|ngày" trong trình duyệt */
+function luuDaDoc() {
+    ghiLuu('daDoc', [...state.daDoc].map(([id, ngay]) => id + '|' + ngay));
+}
+function khoiTaoDaDoc() {
+    state.lanDau = !coLuu('daDoc');
+    state.daDoc = new Map(docLuu('daDoc').map(t => {
+        const i = t.lastIndexOf('|');
+        return [t.slice(0, i), t.slice(i + 1)];
+    }));
+    if (state.lanDau) {                       // lần đầu: coi như đã thấy hết những gì đang có
+        nhacCu.forEach(x => state.daDoc.set(x.id, x.capNhat));
+        luuDaDoc();
+    }
+}
+
+/* Gỡ mác ở mọi nơi đang hiện (trang chủ, gợi ý, Có gì mới) mà không vẽ lại cả danh sách */
+function capNhatMac() {
+    document.querySelectorAll('[data-nhan-id]').forEach(el => {
+        const x = layNhacCu(el.dataset.nhanId);
+        if (x && !nhan(x)) {
+            el.querySelectorAll('.sticker').forEach(s => s.remove());
+            el.classList.add('da-doc');
+        }
+    });
+}
+
+/* Đánh dấu đã đọc một số sản phẩm */
+function danhDauDaDoc(ids) {
+    ids.forEach(id => {
+        const x = layNhacCu(id);
+        if (x) state.daDoc.set(id, x.capNhat);
+    });
+    luuDaDoc();
+    capNhatMac();
+    veChamDo();
+}
+
+/* Chấm đỏ: chỉ trên nút "Có gì mới", "Cập nhật" và nút ☰ */
+function veChamDo() {
+    const coMoi = nhacCu.some(x => nhan(x));
+    const coBan = state.phienBan.some(p => !state.daDocPB.has(p.ver));
+    document.querySelector('#moi-open .cham-do').hidden = !coMoi;
+    document.querySelector('#cn-open .cham-do').hidden = !coBan;
+    document.querySelector('.menu-toggle .cham-do').hidden = !(coMoi || coBan);
+    moi.nutDoc.disabled = !coMoi;
+    cn.nutDoc.disabled = !coBan;
+}
+
+/* --- Hộp "Có gì mới" --- */
+
+/* Danh sách hiện trong hộp: các sản phẩm có capNhat mới nhất + các sản phẩm chưa đọc.
+   Xếp theo loại, trong loại theo tên A-Z. Người xem lần đầu: để trống */
+function dsCoGiMoi() {
+    if (state.lanDau || trangThaiTai !== 'xong') return [];
+    const ngayMoiNhat = nhacCu.map(x => x.capNhat).filter(Boolean).sort().pop();
+    const thuTu = Object.keys(LOAI);
+    return nhacCu
+        .filter(x => nhan(x) || (ngayMoiNhat && x.capNhat === ngayMoiNhat))
+        .sort((a, b) => thuTu.indexOf(a.loai) - thuTu.indexOf(b.loai) || a.ten.localeCompare(b.ten, 'vi'));
+}
+
+function veCoGiMoi() {
+    if (trangThaiTai !== 'xong') {
+        moi.ds.innerHTML = `<p class="gy-note">${THONG_BAO_TAI[trangThaiTai]}</p>`;
+        return;
+    }
+    const ds = dsCoGiMoi();
+    moi.ds.innerHTML = ds.length ? ds.map(x => {
+        const thumb = x.anh ? `<img src="${x.anh}" alt="">` : `<span aria-hidden="true">${LOAI[x.loai].icon}</span>`;
+        return `
+            <article class="gy-item moi-item${nhan(x) ? '' : ' da-doc'}" data-nhan-id="${x.id}">
+                ${stickerNhan(x)}
+                <div class="moi-thumb">${thumb}</div>
+                <div class="gy-body">
+                    <h3>${x.ten}</h3>
+                    <p>${[LOAI[x.loai].ten, x.hang, x.moTa].filter(Boolean).join(' · ')}</p>
+                </div>
+                <div class="gy-actions">
+                    ${veTim(x)}
+                    <button type="button" class="btn" data-chi-tiet="${x.id}">Xem chi tiết</button>
+                    <label class="cmp"><input type="checkbox" data-moi-id="${x.id}" ${state.chon.has(x.id) ? 'checked' : ''}> So sánh</label>
+                </div>
+            </article>`;
+    }).join('') : '<p class="gy-note">Chưa có gì mới. Khi có nhạc cụ mới hoặc thông tin được cập nhật, bạn sẽ thấy ở đây.</p>';
+    capNhatThanhSoSanh();
+}
+
+/* Vào web mà có mục chưa đọc thì tự mở "Có gì mới", nhưng chỉ một lần cho mỗi đợt thay đổi */
+function moTuDongCoGiMoi() {
+    if (state.lanDau) return;
+    const chuaDoc = nhacCu.filter(x => nhan(x));
+    if (!chuaDoc.length) return;
+    const dauVan = chuaDoc.map(x => x.id + '|' + x.capNhat).sort().join(';');
+    let cu = '';
+    try { cu = localStorage.getItem('daTuMo') || ''; } catch { /* bỏ qua */ }
+    if (cu === dauVan) return;
+    try { localStorage.setItem('daTuMo', dauVan); } catch { /* bỏ qua */ }
+    veCoGiMoi();
+    moi.dialog.showModal();
+}
+
+document.querySelector('#moi-open').addEventListener('click', () => {
+    veCoGiMoi();
+    moi.dialog.showModal();
+    moi.dialog.scrollTop = 0;
+});
+document.querySelector('#moi-close').addEventListener('click', () => moi.dialog.close());
+moi.dialog.addEventListener('click', e => {
+    if (e.target === moi.dialog) moi.dialog.close();
+});
+moi.nutDoc.addEventListener('click', () => danhDauDaDoc(nhacCu.map(x => x.id)));
+
+/* Tick "So sánh" trong hộp "Có gì mới": chỉ thêm/bỏ khỏi danh sách so sánh, hộp thoại vẫn mở */
+moi.ds.addEventListener('change', e => {
+    const cb = e.target.closest('input[data-moi-id]');
+    if (!cb) return;
+    if (cb.checked) {
+        if (state.chon.size >= TOI_DA_SO_SANH) {
+            cb.checked = false;
+            document.querySelector('#moi-chon').textContent = `Chỉ so sánh được tối đa ${TOI_DA_SO_SANH} sản phẩm. Hãy đóng hộp thoại và bỏ bớt một sản phẩm.`;
+            return;
+        }
+        state.chon.add(cb.dataset.moiId);
+    } else {
+        state.chon.delete(cb.dataset.moiId);
+    }
+    capNhatThanhSoSanh();
+    render();                                 // thẻ ngoài trang chủ cũng đồng bộ ô tick
+});
+
+/* --- Hộp "Cập nhật" (đọc từ UPDATE.md) --- */
+
+/* Chữ kiểu markdown đơn giản (**đậm**, `mã`, dòng "- ") -> HTML. Dòng chỉ có **chữ đậm** thành tiêu đề nhỏ */
+function mdSangHtml(md) {
+    const inline = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+    let html = '', moDs = false;
+    md.split(/\r?\n/).forEach(dong => {
+        const t = dong.trim();
+        const li = t.match(/^[-*]\s+(.*)$/);
+        if (li) {
+            if (!moDs) { html += '<ul>'; moDs = true; }
+            html += `<li>${inline(li[1])}</li>`;
+            return;
+        }
+        if (moDs) { html += '</ul>'; moDs = false; }
+        if (!t) return;
+        const tieuDe = t.match(/^\*\*([^*]+)\*\*:?$/);
+        html += tieuDe ? `<h4>${inline(tieuDe[1])}</h4>` : `<p>${inline(t)}</p>`;
+    });
+    return html + (moDs ? '</ul>' : '');
+}
+
+/* Tách UPDATE.md thành các phiên bản. Tiêu đề phải dạng "## Version 1.0 - 2026-12-20".
+   Chỉ lấy phần dưới "### Cho người xem" của mỗi phiên bản */
+function docNhatKy(text) {
+    const re = /^## Version\s+(\d+(?:\.\d+)*)\s*[-–—]\s*(\d{4}-\d{2}-\d{2})\s*$/gm;
+    const moc = [...text.matchAll(re)];
+    return moc.map((m, i) => {
+        const khoi = text.slice(m.index + m[0].length, i + 1 < moc.length ? moc[i + 1].index : text.length);
+        const phan = khoi.split(/^### /m).find(t => t.startsWith('Cho người xem'));
+        const noiDung = phan ? phan.replace(/^[^\n]*\n?/, '') : '';
+        return { ver: m[1], ngay: m[2], html: mdSangHtml(noiDung) };
+    });
+}
+
+async function taiNhatKy() {
+    try {
+        const res = await fetch('UPDATE.md', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Mã lỗi ' + res.status);
+        state.phienBan = docNhatKy(await res.text());
+        if (!state.phienBan.length) throw new Error('Không thấy phiên bản nào trong UPDATE.md');
+        state.nhatKy = 'xong';
+        state.pbChon = state.phienBan[0].ver;
+        const lanDauPB = !coLuu('daDocPB');
+        state.daDocPB = new Set(docLuu('daDocPB'));
+        if (lanDauPB) {                       // lần đầu: coi như đã đọc các bản hiện có, không chấm đỏ
+            state.phienBan.forEach(p => state.daDocPB.add(p.ver));
+            ghiLuu('daDocPB', [...state.daDocPB]);
+        }
+        document.querySelector('#foot-ver').textContent = ' · v' + state.phienBan[0].ver;
+    } catch (loi) {
+        console.warn('Không tải được UPDATE.md:', loi);
+        state.nhatKy = 'loi';
+    }
+    veChamDo();
+    if (cn.dialog.open) veNhatKy();
+}
+
+function veNhatKy() {
+    if (state.nhatKy !== 'xong') {
+        cn.ds.innerHTML = '';
+        cn.chiTiet.innerHTML = `<p class="gy-note">${state.nhatKy === 'dang-tai'
+            ? 'Đang tải nhật ký cập nhật...'
+            : 'Chưa tải được nhật ký cập nhật. Mục này chỉ xem được khi web đã được đăng lên mạng.'}</p>`;
+        return;
+    }
+    cn.ds.innerHTML = state.phienBan.map(p => `
+        <button type="button" class="cn-item${p.ver === state.pbChon ? ' active' : ''}" data-pb="${p.ver}">
+            <b>Version ${p.ver}</b><small>${ngayVi(p.ngay)}</small>
+            ${state.daDocPB.has(p.ver) ? '' : '<span class="sticker sticker-moi">Mới</span>'}
+        </button>`).join('');
+    const p = state.phienBan.find(v => v.ver === state.pbChon) || state.phienBan[0];
+    cn.chiTiet.innerHTML = `<h3>Version ${p.ver}</h3><p class="cn-ngay">${ngayVi(p.ngay)}</p>`
+        + (p.html || '<p class="gy-note">Bản này chưa có ghi chú.</p>');
+}
+
+function danhDauDaDocPB(vers) {
+    vers.forEach(v => state.daDocPB.add(v));
+    ghiLuu('daDocPB', [...state.daDocPB]);
+    veNhatKy();
+    veChamDo();
+}
+
+document.querySelector('#cn-open').addEventListener('click', () => {
+    veNhatKy();
+    cn.dialog.showModal();
+    cn.dialog.scrollTop = 0;
+});
+document.querySelector('#cn-close').addEventListener('click', () => cn.dialog.close());
+cn.dialog.addEventListener('click', e => {
+    if (e.target === cn.dialog) cn.dialog.close();
+});
+cn.ds.addEventListener('click', e => {
+    const nut = e.target.closest('[data-pb]');
+    if (!nut) return;
+    state.pbChon = nut.dataset.pb;
+    danhDauDaDocPB([nut.dataset.pb]);         // bấm vào một bản = đã đọc bản đó
+});
+cn.nutDoc.addEventListener('click', () => danhDauDaDocPB(state.phienBan.map(p => p.ver)));
+
+/* =====================================================
+   10. KHỞI ĐỘNG (chạy khi mở trang, tải sản phẩm từ Google Sheets)
    ===================================================== */
 
 /* Hiện ngày cập nhật */
@@ -951,11 +1249,15 @@ async function taiDuLieu() {
         trangThaiTai = 'xong';
         const ngay = nhacCu.map(x => x.capNhat).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)).sort().pop();
         if (ngay) hienNgay(ngay);
+        khoiTaoDaDoc();                          // phải chạy trước render() để mác Mới/Cập nhật đúng
     } catch (loi) {
         console.error('Không tải được dữ liệu:', loi);
         trangThaiTai = 'loi';
     }
     render();
     veLichSu();
+    veChamDo();
+    moTuDongCoGiMoi();
 }
 taiDuLieu();
+taiNhatKy();
