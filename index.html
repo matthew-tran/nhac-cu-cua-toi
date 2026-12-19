@@ -2,7 +2,7 @@
 <!-- =====================================================================
      INDEX.HTML - Nhạc Cụ Của Tôi (khung trang)
      Thứ tự trên trang: Header (tên web, ô tìm kiếm, menu) > Tiêu đề > Tra cứu
-     > Cẩm nang > Lịch sử so sánh > Nút nổi > Thanh so sánh > 2 hộp thoại > Footer.
+     > Cẩm nang > Lịch sử so sánh > Nút nổi > Thanh so sánh > 4 hộp thoại > Footer.
      Nội dung thẻ sản phẩm, chip, kết quả... KHÔNG nằm ở đây mà do script.js vẽ.
      Không đổi các id="..." nếu chưa sửa script.js, vì script.js tìm phần tử theo id.
      ===================================================================== -->
@@ -34,12 +34,20 @@
         </label>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav">
             <span></span><span></span><span></span>
+            <i class="cham-do" hidden></i>
         </button>
-        <!-- Menu: thêm mục thì copy một dòng <a>; href="#id" sẽ cuộn tới phần có id đó -->
+        <!-- Menu: thêm mục thì copy một dòng <a>; href="#id" sẽ cuộn tới phần có id đó.
+             2 nút cuối mở hộp "Có gì mới" và "Cập nhật" (chấm đỏ do script.js bật) -->
         <nav id="main-nav" aria-label="Menu chính">
             <a href="#tra-cuu">Tra cứu</a>
             <a href="#cach-chon">Cẩm nang</a>
             <a href="#lich-su">Lịch sử</a>
+            <button type="button" class="nav-btn" id="moi-open" aria-haspopup="dialog" aria-label="Có gì mới" title="Có gì mới">
+                <span aria-hidden="true">🔔</span><span class="nav-txt"> Có gì mới</span><i class="cham-do" hidden></i>
+            </button>
+            <button type="button" class="nav-btn" id="cn-open" aria-haspopup="dialog" aria-label="Cập nhật" title="Cập nhật">
+                <span aria-hidden="true">📝</span><span class="nav-txt"> Cập nhật</span><i class="cham-do" hidden></i>
+            </button>
         </nav>
     </header>
 
@@ -166,7 +174,37 @@
         </div>
     </dialog>
 
-    <!-- ===== FOOTER: thông báo affiliate + bản quyền ===== -->
+    <!-- ===== HỘP THOẠI "CÓ GÌ MỚI": danh sách do script.js vẽ vào #moi-ds ===== -->
+    <dialog id="moi-dialog">
+        <div class="dlg-head">
+            <h2>Có gì mới</h2>
+            <button type="button" class="dlg-close" id="moi-close" aria-label="Đóng">✕</button>
+        </div>
+        <div class="dlg-body">
+            <div class="moi-tools">
+                <p class="gy-note" id="moi-chon"></p>
+                <button type="button" class="btn-outline" id="moi-doc-het">Đánh dấu tất cả đã đọc</button>
+            </div>
+            <div class="advisor-result" id="moi-ds" aria-live="polite"></div>
+        </div>
+    </dialog>
+
+    <!-- ===== HỘP THOẠI "CẬP NHẬT": nội dung đọc từ file UPDATE.md (script.js vẽ vào #cn-ds và #cn-chi-tiet) ===== -->
+    <dialog id="cn-dialog">
+        <div class="dlg-head">
+            <h2>Cập nhật</h2>
+            <button type="button" class="dlg-close" id="cn-close" aria-label="Đóng">✕</button>
+        </div>
+        <div class="cn-wrap">
+            <div class="cn-list">
+                <div class="cn-items" id="cn-ds"></div>
+                <button type="button" class="btn-outline" id="cn-doc-het">Đánh dấu tất cả đã đọc</button>
+            </div>
+            <div class="cn-detail" id="cn-chi-tiet"></div>
+        </div>
+    </dialog>
+
+    <!-- ===== FOOTER: thông báo affiliate + bản quyền (số phiên bản lấy từ UPDATE.md) ===== -->
     <footer>
         <div class="foot-cols">
             <div class="foot-col">
@@ -180,7 +218,7 @@
                 <p>Giá chỉ mang tính tham khảo và có thể thay đổi theo thời điểm.</p>
             </div>
         </div>
-        <p class="foot-copy">&copy; 2026 Tra Cứu Nhạc Cụ</p>
+        <p class="foot-copy">&copy; 2026 Tra Cứu Nhạc Cụ<span id="foot-ver"></span></p>
     </footer>
 </body>
 </html>
