@@ -1236,6 +1236,19 @@ footer p {
     margin: 0;
 }
 
+.moi-tools .btn-outline:not(:disabled):hover,
+#cn-doc-het:not(:disabled):hover {
+    background: var(--violet);
+    color: white;
+}
+
+.moi-tools .btn-outline:not(:disabled):active,
+#cn-doc-het:not(:disabled):active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: white;
+}
+
 .moi-tools .btn-outline:disabled {
     color: var(--text-muted);
     border-color: var(--border);
