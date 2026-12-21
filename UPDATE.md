@@ -47,7 +47,6 @@ Web tự đọc file này: số phiên bản mới nhất hiện ở chân trang
 - Nút **Có gì mới** trên đầu trang: xem nhanh những nhạc cụ vừa được thêm hoặc cập nhật thông tin.
 - Nút **Cập nhật**: xem lịch sử các phiên bản của web và những gì đã thay đổi.
 - Nhãn **Mới** và **Cập nhật** trên thẻ nhạc cụ, kèm chấm đỏ ở nút khi có nội dung bạn chưa xem. Nhãn tự mất sau khi bạn xem chi tiết, hoặc khi bấm "Đánh dấu tất cả đã đọc".
-- Thêm 2 nhạc cụ: Yamaha YDP-105 và Yamaha b1.
 
 **Cải thiện**
 - Hộp gợi ý giờ hiện tất cả nhạc cụ phù hợp (trước đây chỉ hiện 3), sắp xếp theo tên A-Z.
