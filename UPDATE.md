@@ -40,6 +40,30 @@ Web tự đọc file này: số phiên bản mới nhất hiện ở chân trang
 
 ---
 
+## Version 1.0 - 2026-12-21
+
+### Cho người xem
+**Thêm mới**
+- Nút **Có gì mới** trên đầu trang: xem nhanh những nhạc cụ vừa được thêm hoặc cập nhật thông tin.
+- Nút **Cập nhật**: xem lịch sử các phiên bản của web và những gì đã thay đổi.
+- Nhãn **Mới** và **Cập nhật** trên thẻ nhạc cụ, kèm chấm đỏ ở nút khi có nội dung bạn chưa xem. Nhãn tự mất sau khi bạn xem chi tiết, hoặc khi bấm "Đánh dấu tất cả đã đọc".
+- Thêm 2 nhạc cụ: Yamaha YDP-105 và Yamaha b1.
+
+**Cải thiện**
+- Hộp gợi ý giờ hiện tất cả nhạc cụ phù hợp (trước đây chỉ hiện 3), sắp xếp theo tên A-Z.
+- Dòng thông tin trong hộp gợi ý gọn hơn: hãng và dòng đàn.
+- Thông tin và giá của các nhạc cụ được rà soát lại, chỉ giữ những đặc điểm riêng của từng mẫu đàn.
+
+### Ghi chú kỹ thuật
+- Thêm nút "Có gì mới" và "Cập nhật" vào menu, mỗi nút có chấm đỏ; nút ☰ trên điện thoại cũng hiện chấm khi có mục chưa đọc. (`index.html` `#main-nav`, `.menu-toggle`; `styles.css` [13])
+- Hộp "Có gì mới" (`#moi-dialog`) lấy các sản phẩm có `capNhat` mới nhất cùng các sản phẩm chưa đọc, xếp theo loại rồi tên A-Z. Mục đã đọc chuyển xám nhưng vẫn nằm trong danh sách khi còn thuộc đợt mới nhất. (`script.js` mục 9: `dsCoGiMoi`, `veCoGiMoi`)
+- Trạng thái chưa đọc lưu theo từng trình duyệt trong `localStorage`: `daDoc` (danh sách `id|capNhat`), `daDocPB` (phiên bản đã đọc), `daTuMo` (tránh tự mở lặp lại). Lần đầu vào web thì không hiện nhãn hay chấm đỏ. Hộp "Có gì mới" tự mở khi có mục chưa đọc, chỉ một lần cho mỗi đợt thay đổi.
+- Nhãn "Mới" (id chưa có trong `daDoc`) và "Cập nhật" (`capNhat` lớn hơn ngày đã lưu) hiện ở trang chủ, kết quả lọc, hộp gợi ý và hộp "Có gì mới". Không hiện ở bảng so sánh và lịch sử so sánh. (`script.js` `nhan`, `stickerNhan`; `styles.css` `.sticker`, `.card-top`)
+- Hộp "Cập nhật" (`#cn-dialog`) tải `UPDATE.md` bằng `fetch` (no-store), chỉ hiện khối "Cho người xem" của mỗi bản. Số phiên bản ở chân trang (`#foot-ver`) lấy từ bản mới nhất trong file. Khi mở bằng OneCompiler hoặc `file://` thì không tải được, web chỉ hiện thông báo nhẹ. (`script.js` `taiNhatKy`, `mdSangHtml`, `veNhatKy`)
+- Hộp gợi ý: bỏ giới hạn 3 kết quả, sắp xếp theo `ten` A-Z, dòng nhỏ gồm `hang · nhanh`. Hộp "Có gì mới" hiện `loại · hãng · dòng đàn`. (`script.js` `timGoiY`, `veCoGiMoi`)
+- Nút "Đánh dấu tất cả đã đọc": thêm màu khi rê chuột và khi nhấn. (`styles.css` [13])
+- Dữ liệu trên Google Sheets: thêm cột `capNhat` (dạng chữ `YYYY-MM-DD`), thêm 2 sản phẩm `yamaha-ydp105`, `yamaha-b1`. Các sản phẩm đều chưa có link mua (`#`).
+
 ## Version 0.0 - 2026-12-18
 
 ### Cho người xem
