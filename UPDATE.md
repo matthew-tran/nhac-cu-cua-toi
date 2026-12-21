@@ -61,7 +61,7 @@ Web tự đọc file này: số phiên bản mới nhất hiện ở chân trang
 - Hộp "Cập nhật" (`#cn-dialog`) tải `UPDATE.md` bằng `fetch` (no-store), chỉ hiện khối "Cho người xem" của mỗi bản. Số phiên bản ở chân trang (`#foot-ver`) lấy từ bản mới nhất trong file. Khi mở bằng OneCompiler hoặc `file://` thì không tải được, web chỉ hiện thông báo nhẹ. (`script.js` `taiNhatKy`, `mdSangHtml`, `veNhatKy`)
 - Hộp gợi ý: bỏ giới hạn 3 kết quả, sắp xếp theo `ten` A-Z, dòng nhỏ gồm `hang · nhanh`. Hộp "Có gì mới" hiện `loại · hãng · dòng đàn`. (`script.js` `timGoiY`, `veCoGiMoi`)
 - Nút "Đánh dấu tất cả đã đọc": thêm màu khi rê chuột và khi nhấn. (`styles.css` [13])
-- Dữ liệu trên Google Sheets: thêm cột `capNhat` (dạng chữ `YYYY-MM-DD`), thêm 2 sản phẩm `yamaha-ydp105`, `yamaha-b1`. Các sản phẩm đều chưa có link mua (`#`).
+- Dữ liệu trên Google Sheets: thêm cột `capNhat` (dạng chữ `YYYY-MM-DD`).
 
 ## Version 0.0 - 2026-12-18
 
